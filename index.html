@@ -3,782 +3,2435 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chèn Chữ Ký vào File Word</title>
+<title>Hệ Thống Chữ Ký Số Văn Bản — v3.0</title>
+
+<!-- Libraries -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/docx-preview@0.3.3/dist/docx-preview.js"></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
 <style>
-:root{--ink:#1b2a4a;--ink-l:#3d5a80;--ink-m:#8a9bb5;--pch:#f5f0e8;--pch-l:#faf7f2;--paper:#fff;--seal:#c0392b;--gold:#d4a017;--gold-l:#f0c75e;--ok:#27ae60;--ok-bg:#eafaf1;--bdr:#e0d8cc;--bdr-l:#ede8df;--sh-s:0 1px 3px rgba(27,42,74,.06);--sh:0 4px 12px rgba(27,42,74,.08);--sh-lg:0 8px 30px rgba(27,42,74,.12);--sh-xl:0 16px 48px rgba(27,42,74,.18);--r:10px;--rl:14px}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Lexend',sans-serif;background:var(--pch);color:var(--ink);min-height:100vh;background-image:radial-gradient(circle at 20% 20%,rgba(212,160,23,.04) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(192,57,43,.03) 0%,transparent 50%)}
-.header{background:linear-gradient(135deg,var(--ink),var(--ink-l));position:relative;overflow:hidden}
-.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--seal),var(--gold))}
-.hi{max-width:940px;margin:0 auto;padding:18px 24px 16px;position:relative;z-index:1;display:flex;align-items:center;gap:14px}
-.h-stamp{width:44px;height:44px;border:2px solid rgba(212,160,23,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.h-stamp svg{width:18px;height:18px;color:var(--gold-l)}
-.header h1{font-size:16px;font-weight:700;color:#fff}
-.header .org-n{font-size:14px;color:var(--gold-l);margin-top:2px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
-.header .org-loc{font-size:10px;color:rgba(255,255,255,.55);margin-top:1px;font-weight:400}
-.h-right{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
-.bh{padding:5px 10px;border-radius:6px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:10px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:4px;white-space:nowrap}
-.bh:hover{background:rgba(255,255,255,.15)}
-.bh svg{width:12px;height:12px}
-.container{max-width:940px;margin:0 auto;padding:20px 20px 36px}
-.tabs{display:flex;background:var(--paper);border-radius:var(--r);padding:3px;margin-bottom:18px;box-shadow:var(--sh-s);border:1px solid var(--bdr-l)}
-.tab{flex:1;padding:8px 10px;text-align:center;font-size:11px;font-weight:500;color:var(--ink-m);cursor:pointer;border-radius:7px;transition:all .25s;border:none;background:none;font-family:inherit}
-.tab:hover{color:var(--ink-l)}
-.tab.active{background:var(--ink);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(27,42,74,.2)}
-.tp{display:none}.tp.active{display:block}
-.card{background:var(--paper);border-radius:var(--rl);border:1px solid var(--bdr-l);margin-bottom:14px;box-shadow:var(--sh-s);overflow:hidden;transition:box-shadow .2s}
-.card:hover{box-shadow:var(--sh)}
-.ch{padding:11px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--bdr-l);background:var(--pch-l)}
-.ch .n{width:24px;height:24px;background:var(--ink);color:var(--gold-l);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
-.ch h2{font-size:12px;font-weight:600}
-.cb{padding:16px}
-.uz{border:2px dashed var(--bdr);border-radius:var(--r);padding:26px 16px;text-align:center;cursor:pointer;transition:all .25s;background:var(--pch-l);position:relative}
-.uz:hover,.uz.dg{border-color:var(--ink-l);background:rgba(61,90,128,.04)}
-.uz.hf{border-color:var(--ok);background:var(--ok-bg);border-style:solid}
-.uz input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
-.ui{width:42px;height:42px;margin:0 auto 8px;background:rgba(61,90,128,.08);border-radius:10px;display:flex;align-items:center;justify-content:center}
-.uz.hf .ui{background:rgba(39,174,96,.1)}
-.ui svg{width:18px;height:18px;color:var(--ink-l)}
-.uz.hf .ui svg{color:var(--ok)}
-.ut{font-size:12px;color:var(--ink-m)}.ut b{color:var(--ink-l)}
-.uf{font-size:12px;font-weight:600;color:var(--ok);margin-top:3px;display:none}
-.uh{font-size:9px;color:var(--ink-m);margin-top:4px;opacity:.7}
-.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
-.sc{border:2px solid var(--bdr-l);border-radius:var(--r);padding:10px 7px;cursor:pointer;transition:all .2s;text-align:center;background:var(--paper);position:relative}
-.sc:hover{border-color:var(--ink-m)}
-.sc.sel{border-color:var(--ink);background:rgba(27,42,74,.03);box-shadow:0 0 0 3px rgba(27,42,74,.08)}
-.sc .ck{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--ink);display:none;align-items:center;justify-content:center}
-.sc.sel .ck{display:flex}
-.sc .ck svg{width:9px;height:9px;color:var(--gold-l)}
-.sa{width:32px;height:32px;margin:0 auto 4px;background:linear-gradient(135deg,rgba(27,42,74,.08),rgba(61,90,128,.12));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink-l);font-size:11px}
-.sc.sel .sa{background:linear-gradient(135deg,var(--ink),var(--ink-l));color:var(--gold-l)}
-.sr{font-size:10px;font-weight:600;color:var(--ink)}
-.sn{font-size:9px;color:var(--ink-m)}
-.sb{font-size:8px;margin-top:3px;padding:1px 6px;border-radius:5px;display:inline-block;font-weight:500}
-.sb.y{background:var(--ok-bg);color:var(--ok)}.sb.no{background:rgba(192,57,43,.06);color:var(--seal)}
-.or{display:flex;gap:14px;flex-wrap:wrap}
-.og{flex:1;min-width:150px}
-.og>label{display:block;font-size:9px;font-weight:600;color:var(--ink);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
-.pb{display:flex;gap:4px}
-.pp{flex:1;padding:7px 4px;border:2px solid var(--bdr-l);border-radius:6px;background:var(--paper);cursor:pointer;font-size:10px;font-weight:500;color:var(--ink-m);transition:all .2s;text-align:center;font-family:inherit}
-.pp:hover{border-color:var(--ink-m);color:var(--ink)}
-.pp.on{border-color:var(--ink);background:rgba(27,42,74,.04);color:var(--ink);font-weight:600}
-.swr{display:flex;align-items:center;gap:8px;padding:5px 0}
-.sw{width:34px;height:18px;background:var(--bdr);border-radius:9px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
-.sw.on{background:var(--ink)}
-.sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:var(--sh-s)}
-.sw.on::after{transform:translateX(16px)}
-.swl{font-size:10px;color:var(--ink);font-weight:500}
-.ir{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr-l)}
-.ig{flex:1;min-width:130px}
-.ig label{display:block;font-size:9px;font-weight:600;color:var(--ink-m);margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px}
-.ti{width:100%;padding:7px 10px;border:1.5px solid var(--bdr);border-radius:6px;font-size:12px;font-family:inherit;color:var(--ink);background:var(--pch-l);transition:border-color .2s}
-.ti:focus{outline:none;border-color:var(--ink-l);background:var(--paper)}
-.sa2{text-align:center;padding-top:3px}
-.bs{display:inline-flex;align-items:center;gap:7px;padding:10px 28px;background:linear-gradient(135deg,var(--ink),var(--ink-l));color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .25s;box-shadow:0 4px 16px rgba(27,42,74,.25);position:relative;overflow:hidden}
-.bs::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transition:left .5s}
-.bs:hover::before{left:100%}
-.bs:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(27,42,74,.35)}
-.bs:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
-.bs:disabled::before{display:none}
-.bs svg{width:15px;height:15px}
-.res,.err{display:none;margin-top:14px}
-.res.show,.err.show{display:block;animation:su .3s ease}
-@keyframes su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.ri{background:var(--ok-bg);border:1px solid rgba(39,174,96,.2);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ric{width:38px;height:38px;background:rgba(39,174,96,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ric svg{width:18px;height:18px;color:var(--ok)}
-.rin{flex:1;min-width:150px}
-.rin h3{font-size:12px;font-weight:600;color:var(--ok)}
-.rin p{font-size:10px;color:var(--ink-m);margin-top:1px}
-.dl-btns{display:flex;gap:6px;flex-shrink:0}
-.bd{display:inline-flex;align-items:center;gap:4px;padding:7px 13px;background:var(--ok);color:#fff;border:none;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;text-decoration:none}
-.bd:hover{opacity:.9;transform:translateY(-1px)}
-.bd svg{width:12px;height:12px}
-.bd.pdf{background:var(--seal)}
-.ei{background:rgba(192,57,43,.05);border:1px solid rgba(192,57,43,.15);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--seal);font-weight:500}
-/* MANAGE */
-.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mc{padding:11px;background:var(--pch-l);border-radius:var(--r);border:1px solid var(--bdr-l)}
-.mc h4{font-size:11px;font-weight:600;margin-bottom:5px}
-.mc .sp{width:100%;height:48px;background:#fff;border:1px solid var(--bdr-l);border-radius:5px;margin-bottom:5px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.mc .sp img{max-width:100%;max-height:100%;object-fit:contain}
-.ph{font-size:9px;color:var(--ink-m);font-style:italic}
-.fr{display:flex;align-items:center;gap:5px}
-.fr input[type="file"]{font-size:9px;flex:1;font-family:inherit}
-.bu{padding:4px 9px;background:var(--ink);color:#fff;border:none;border-radius:4px;font-size:10px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap}
-.bu:hover{background:var(--ink-l)}
-.ss{margin-top:10px;padding:11px;background:var(--pch-l);border-radius:var(--r);border:1px solid var(--bdr-l)}
-.ss h4{font-size:11px;font-weight:600;margin-bottom:5px;color:var(--seal)}
-/* LOADING */
-.ld{display:none;position:fixed;inset:0;background:rgba(27,42,74,.4);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center}
-.ld.show{display:flex}
-.lb{background:#fff;border-radius:var(--rl);padding:26px 34px;text-align:center;box-shadow:var(--sh-lg)}
-.sp2{width:30px;height:30px;border:3px solid var(--bdr);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
-@keyframes spin{to{transform:rotate(360deg)}}
-.lb p{font-size:12px;color:var(--ink-m);font-weight:500}
-.footer{text-align:center;padding:14px;font-size:9px;color:var(--ink-m);opacity:.6}
-/* REG */
-.rov{position:fixed;inset:0;background:var(--pch);z-index:2000;overflow-y:auto;display:none}
-.rov.show{display:block}
-.rw{max-width:500px;margin:0 auto;padding:28px 18px}
-.rl{text-align:center;margin-bottom:20px}
-.rl .ico{width:54px;height:54px;background:linear-gradient(135deg,var(--ink),var(--ink-l));border-radius:15px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 4px 20px rgba(27,42,74,.25)}
-.rl .ico svg{width:24px;height:24px;color:var(--gold-l)}
-.rl h1{font-size:18px;font-weight:700}
-.rl p{font-size:11px;color:var(--ink-m);margin-top:2px}
-.rc{background:var(--paper);border-radius:var(--rl);border:1px solid var(--bdr-l);padding:20px;box-shadow:var(--sh)}
-.rc h2{font-size:13px;font-weight:700;margin-bottom:3px}
-.rc .desc{font-size:10px;color:var(--ink-m);margin-bottom:14px;line-height:1.5}
-.rf{margin-bottom:10px}
-.rf label{display:block;font-size:9px;font-weight:600;color:var(--ink);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
-.rf .req{color:var(--seal)}
-.rf input,.rf select,.rf textarea{width:100%;padding:7px 11px;border:1.5px solid var(--bdr);border-radius:6px;font-size:12px;font-family:inherit;color:var(--ink);background:var(--pch-l);transition:border-color .2s}
-.rf input:focus,.rf select:focus,.rf textarea:focus{outline:none;border-color:var(--ink-l);background:var(--paper)}
-.rf textarea{resize:vertical;min-height:40px}
-.rr{display:flex;gap:10px}
-.rr .rf{flex:1}
-.br{width:100%;padding:10px;background:linear-gradient(135deg,var(--ink),var(--ink-l));color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:3px;transition:all .25s;box-shadow:0 4px 16px rgba(27,42,74,.2)}
-.br:hover{transform:translateY(-1px)}
-.br:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.rn{font-size:9px;color:var(--ink-m);text-align:center;margin-top:10px;line-height:1.5}
-/* GUIDE */
-.gov{position:fixed;inset:0;background:rgba(27,42,74,.5);backdrop-filter:blur(4px);z-index:3000;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px}
-.gov.show{display:flex}
-.gm{background:var(--paper);border-radius:var(--rl);max-width:680px;width:100%;margin:14px auto;box-shadow:var(--sh-xl);overflow:hidden;animation:mi .3s ease}
-@keyframes mi{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.gh{background:linear-gradient(135deg,var(--ink),var(--ink-l));padding:14px 18px;color:#fff;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1}
-.gh h2{font-size:14px;font-weight:700}
-.gc{width:28px;height:28px;border-radius:6px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s}
-.gc:hover{background:rgba(255,255,255,.2)}
-.gb{padding:18px;max-height:78vh;overflow-y:auto}
-.gs{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--bdr-l)}
-.gs:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
-.gsh{display:flex;align-items:flex-start;gap:9px;margin-bottom:10px}
-.gsn{width:30px;height:30px;background:var(--ink);color:var(--gold-l);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
-.gst{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:1px}
-.gsd{font-size:10px;color:var(--ink-m);line-height:1.5}
-.gil{background:var(--pch-l);border:1px solid var(--bdr-l);border-radius:var(--r);padding:12px;margin-top:8px;display:flex;align-items:center;justify-content:center;min-height:80px;overflow-x:auto}
-.gno{background:rgba(212,160,23,.08);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;padding:8px 10px;margin-top:7px;font-size:9px;color:var(--ink);line-height:1.6}
-.gti{background:rgba(39,174,96,.06);border-left:3px solid var(--ok);border-radius:0 6px 6px 0;padding:8px 10px;margin-top:7px;font-size:9px;color:var(--ink);line-height:1.6}
-/* SETTINGS MODAL */
-.stov{position:fixed;inset:0;background:rgba(27,42,74,.5);backdrop-filter:blur(4px);z-index:2500;display:none;align-items:center;justify-content:center;padding:14px}
-.stov.show{display:flex}
-.stm{background:var(--paper);border-radius:var(--rl);max-width:480px;width:100%;box-shadow:var(--sh-xl);overflow:hidden}
-.sth{background:linear-gradient(135deg,var(--ink),var(--ink-l));padding:14px 18px;color:#fff;display:flex;align-items:center;justify-content:space-between}
-.sth h2{font-size:14px;font-weight:700}
-.stb{padding:18px}
-@media(max-width:640px){.hi{padding:12px;flex-wrap:wrap}.header h1{font-size:13px}.h-right{width:100%;justify-content:flex-end;margin-left:0}.container{padding:12px 10px 26px}.cb{padding:12px}.sg{grid-template-columns:repeat(2,1fr)}.or,.rr{flex-direction:column;gap:8px}.mg{grid-template-columns:1fr}.ri{flex-direction:column;text-align:center}.ir{flex-direction:column}.gm,.stm{margin:8px}.dl-btns{width:100%;justify-content:center}}
+/* ═══════════════════════════════════════════════════════════════
+   1. THEME & RESET
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --ink:#1b2a4a; --ink-l:#3d5a80; --ink-m:#7b8ba3; --ink-xl:#0f1a30;
+  --paper:#fff; --pch:#eaf1f8; --pch-l:#f3f7fb; --pch-d:#cedbe8;
+  --seal:#c0392b; --seal-l:#e57867;
+  --gold:#d4a017; --gold-l:#f0c75e; --gold-d:#a67b0d;
+  --ok:#27ae60; --ok-bg:#eafaf1; --warn:#e67e22; --warn-bg:#fff4e6;
+  --err:#e74c3c; --err-bg:#fdecea;
+  --bdr:#cbd6e3; --bdr-l:#dde6f1; --bdr-d:#a8b6c7;
+  --sh-s:0 1px 3px rgba(27,42,74,.06);
+  --sh:0 4px 14px rgba(27,42,74,.08);
+  --sh-lg:0 10px 34px rgba(27,42,74,.14);
+  --sh-xl:0 20px 60px rgba(27,42,74,.22);
+  --r:10px; --rl:14px; --rxl:18px;
+  --t-fast:.15s; --t:.25s; --t-slow:.4s;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  font-family:'Lexend', system-ui, sans-serif;
+  background:var(--pch);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.5;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(61,90,128,.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(212,160,23,.035) 0%, transparent 45%);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+input, select, textarea { font-family:inherit; }
+a { color:inherit; text-decoration:none; }
+.doc-preview, .doc-preview * { font-family:'Tinos', 'Times New Roman', serif !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   2. PRIMITIVES — Button, Input, Toggle, Toast
+   ═══════════════════════════════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:9px 18px; border-radius:var(--r);
+  font-size:12px; font-weight:600; cursor:pointer;
+  transition:all var(--t);
+  white-space:nowrap; user-select:none;
+}
+.btn svg { width:14px; height:14px; flex-shrink:0; }
+.btn-primary {
+  background:linear-gradient(135deg, var(--ink), var(--ink-l));
+  color:#fff;
+  box-shadow:0 4px 12px rgba(27,42,74,.2);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(27,42,74,.28); }
+.btn-primary:disabled { opacity:.4; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-secondary {
+  background:var(--paper); color:var(--ink-l);
+  border:1.5px solid var(--bdr);
+}
+.btn-secondary:hover { background:var(--pch-l); border-color:var(--ink-m); color:var(--ink); }
+.btn-ghost { background:transparent; color:var(--ink-m); padding:6px 10px; }
+.btn-ghost:hover { background:var(--pch-l); color:var(--ink); }
+.btn-danger { background:var(--seal); color:#fff; }
+.btn-danger:hover { background:#a8321e; }
+.btn-success { background:var(--ok); color:#fff; }
+.btn-success:hover { background:#1e8449; }
+.btn-gold { background:linear-gradient(135deg, var(--gold), var(--gold-d)); color:var(--ink-xl); }
+.btn-gold:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(212,160,23,.35); }
+.btn-lg { padding:12px 28px; font-size:13px; }
+.btn-sm { padding:6px 12px; font-size:11px; }
+.btn-block { width:100%; }
+
+.field { margin-bottom:10px; }
+.field label {
+  display:block; font-size:10px; font-weight:600;
+  color:var(--ink); margin-bottom:4px;
+  text-transform:uppercase; letter-spacing:.4px;
+}
+.field label .req { color:var(--seal); }
+.input, .select, .textarea {
+  width:100%; padding:9px 12px;
+  border:1.5px solid var(--bdr); border-radius:7px;
+  font-size:13px; background:var(--pch-l); color:var(--ink);
+  transition:all var(--t-fast);
+}
+.input:focus, .select:focus, .textarea:focus {
+  outline:none; border-color:var(--ink-l); background:var(--paper);
+  box-shadow:0 0 0 3px rgba(27,42,74,.08);
+}
+.input.is-invalid, .select.is-invalid { border-color:var(--err); background:var(--err-bg); }
+.textarea { resize:vertical; min-height:60px; }
+.hint { font-size:10px; color:var(--ink-m); margin-top:3px; }
+.hint.error { color:var(--err); font-weight:500; }
+
+/* Toggle switch */
+.tg {
+  display:inline-flex; align-items:center; gap:9px;
+  padding:6px 0; cursor:pointer; user-select:none;
+}
+.tg-sw {
+  width:36px; height:20px; background:var(--bdr-d);
+  border-radius:10px; position:relative; transition:background var(--t);
+  flex-shrink:0;
+}
+.tg-sw::after {
+  content:''; position:absolute; top:2px; left:2px;
+  width:16px; height:16px; background:#fff; border-radius:50%;
+  transition:transform var(--t); box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.tg.on .tg-sw { background:var(--ink); }
+.tg.on .tg-sw::after { transform:translateX(16px); }
+.tg-lbl { font-size:12px; color:var(--ink); font-weight:500; }
+
+/* Toast */
+.toast-wrap {
+  position:fixed; top:20px; right:20px; z-index:9999;
+  display:flex; flex-direction:column; gap:8px;
+  pointer-events:none;
+}
+.toast {
+  background:var(--paper); border-radius:var(--r);
+  padding:10px 16px; box-shadow:var(--sh-lg);
+  font-size:12px; font-weight:500;
+  display:flex; align-items:center; gap:10px;
+  min-width:280px; max-width:380px;
+  border-left:4px solid var(--ok);
+  animation:slideIn .3s ease;
+  pointer-events:auto;
+}
+.toast.t-err   { border-color:var(--err);  color:var(--err); }
+.toast.t-warn  { border-color:var(--warn); color:var(--warn); }
+.toast.t-ok    { border-color:var(--ok);   color:var(--ink); }
+.toast.t-info  { border-color:var(--ink-l);color:var(--ink); }
+.toast svg { width:16px; height:16px; flex-shrink:0; }
+.toast.fade-out { animation:slideOut .3s ease forwards; }
+
+@keyframes slideIn { from{transform:translateX(120%); opacity:0;} to{transform:translateX(0); opacity:1;} }
+@keyframes slideOut { from{transform:translateX(0); opacity:1;} to{transform:translateX(120%); opacity:0;} }
+
+/* ═══════════════════════════════════════════════════════════════
+   3. ONBOARDING (Wizard)
+   ═══════════════════════════════════════════════════════════════ */
+.onb {
+  position:fixed; inset:0; z-index:1000;
+  background:linear-gradient(135deg, #d8e4f0 0%, #eaf1f8 50%, #f3f7fb 100%);
+  overflow-y:auto; display:none;
+}
+.onb.show { display:block; }
+.onb::before {
+  content:''; position:fixed; inset:0;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(27,42,74,.06), transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(212,160,23,.06), transparent 50%);
+  pointer-events:none;
+}
+.onb-wrap {
+  max-width:540px; margin:0 auto; padding:30px 20px 40px;
+  position:relative; z-index:1;
+}
+.onb-logo {
+  text-align:center; margin-bottom:24px;
+}
+.onb-logo .badge {
+  width:72px; height:72px; margin:0 auto 14px;
+  background:linear-gradient(135deg, var(--ink-xl), var(--ink-l));
+  border-radius:20px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 10px 30px rgba(27,42,74,.3);
+  position:relative;
+}
+.onb-logo .badge::after {
+  content:''; position:absolute; inset:-3px;
+  border-radius:22px;
+  background:linear-gradient(135deg, var(--gold), transparent);
+  z-index:-1; opacity:.6;
+}
+.onb-logo .badge svg { width:34px; height:34px; color:var(--gold-l); }
+.onb-logo h1 { font-size:22px; font-weight:800; color:var(--ink-xl); letter-spacing:-.3px; }
+.onb-logo p { font-size:12px; color:var(--ink-m); margin-top:4px; }
+
+.onb-progress {
+  display:flex; align-items:center; gap:4px;
+  margin-bottom:20px; padding:0 8px;
+}
+.onb-dot {
+  flex:1; height:5px; border-radius:3px;
+  background:var(--bdr);
+  transition:all var(--t);
+}
+.onb-dot.active { background:var(--ink); }
+.onb-dot.done { background:var(--ok); }
+
+.onb-card {
+  background:var(--paper); border-radius:var(--rxl);
+  padding:26px; box-shadow:var(--sh-lg);
+  border:1px solid var(--bdr-l);
+}
+.onb-step { display:none; animation:fadeIn .35s ease; }
+.onb-step.active { display:block; }
+.onb-step h2 { font-size:17px; font-weight:700; color:var(--ink-xl); margin-bottom:3px; }
+.onb-step .desc { font-size:12px; color:var(--ink-m); margin-bottom:18px; line-height:1.6; }
+.row2 { display:flex; gap:10px; }
+.row2 > * { flex:1; }
+
+.onb-actions {
+  display:flex; gap:10px; margin-top:18px;
+  justify-content:space-between; align-items:center;
+}
+.onb-skip { font-size:11px; color:var(--ink-m); cursor:pointer; }
+.onb-skip:hover { color:var(--ink); text-decoration:underline; }
+
+@keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+/* Signature / stamp preview + upload boxes in onboarding */
+.upl-box {
+  border:2px dashed var(--bdr); border-radius:var(--r);
+  padding:16px; text-align:center; cursor:pointer;
+  background:var(--pch-l); transition:all var(--t-fast);
+  position:relative;
+}
+.upl-box:hover { border-color:var(--ink-l); background:rgba(27,42,74,.03); }
+.upl-box.has-file { border-style:solid; border-color:var(--ok); background:var(--ok-bg); }
+.upl-box input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.upl-preview {
+  width:100%; height:90px;
+  display:flex; align-items:center; justify-content:center;
+  background:repeating-conic-gradient(#e2ebf4 0% 25%, transparent 0% 50%) 50% / 12px 12px;
+  border-radius:6px; margin-bottom:8px; overflow:hidden;
+}
+.upl-preview.stamp-preview { height:110px; }
+.upl-preview img { max-width:100%; max-height:100%; object-fit:contain; }
+.upl-preview .empty { font-size:11px; color:var(--ink-m); }
+.upl-label { font-size:11px; color:var(--ink-l); font-weight:500; }
+.upl-label b { color:var(--ink); }
+
+/* ═══════════════════════════════════════════════════════════════
+   4. HEADER
+   ═══════════════════════════════════════════════════════════════ */
+.hdr {
+  background:linear-gradient(135deg, var(--ink-xl), var(--ink-l));
+  position:sticky; top:0; z-index:50;
+  box-shadow:var(--sh);
+}
+.hdr::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--gold), var(--seal), var(--gold));
+}
+.hdr-inner {
+  max-width:1300px; margin:0 auto;
+  padding:12px 22px; display:flex; align-items:center; gap:14px;
+}
+.hdr-logo {
+  width:40px; height:40px; flex-shrink:0;
+  background:rgba(212,160,23,.12);
+  border:1.5px solid rgba(212,160,23,.4); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+.hdr-logo svg { width:18px; height:18px; color:var(--gold-l); }
+.hdr-title h1 { color:#fff; font-size:13px; font-weight:600; letter-spacing:.2px; }
+.hdr-org {
+  font-size:13px; font-weight:700; color:var(--gold-l);
+  text-transform:uppercase; letter-spacing:.3px; margin-top:1px;
+}
+.hdr-loc { font-size:10px; color:rgba(255,255,255,.55); margin-top:1px; }
+.hdr-stats {
+  display:flex; gap:8px; margin-left:auto;
+  align-items:center;
+}
+.hdr-stat {
+  display:flex; align-items:center; gap:6px;
+  padding:5px 11px; border-radius:7px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  color:#fff; font-size:11px; font-weight:500;
+}
+.hdr-stat b { color:var(--gold-l); font-weight:700; font-size:13px; }
+.hdr-btns { display:flex; gap:5px; }
+.hdr-btn {
+  padding:6px 10px; font-size:10px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);
+  color:#fff; border-radius:7px;
+  display:flex; align-items:center; gap:4px;
+  transition:all var(--t-fast);
+}
+.hdr-btn:hover { background:rgba(255,255,255,.16); }
+.hdr-btn svg { width:13px; height:13px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   5. TABS & LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.main {
+  max-width:1300px; margin:0 auto;
+  padding:18px 22px 36px;
+}
+.tabs {
+  display:flex; gap:3px; padding:4px;
+  background:var(--paper); border-radius:var(--r);
+  margin-bottom:18px;
+  box-shadow:var(--sh-s); border:1px solid var(--bdr-l);
+}
+.tab {
+  flex:1; padding:9px 12px; text-align:center;
+  font-size:12px; font-weight:500; color:var(--ink-m);
+  border-radius:7px; transition:all var(--t-fast);
+}
+.tab:hover { color:var(--ink-l); background:var(--pch-l); }
+.tab.active {
+  background:linear-gradient(135deg, var(--ink), var(--ink-l));
+  color:#fff; font-weight:600;
+  box-shadow:0 2px 8px rgba(27,42,74,.25);
+}
+.tab-pane { display:none; animation:fadeIn .25s ease; }
+.tab-pane.active { display:block; }
+
+/* ═══════════════════════════════════════════════════════════════
+   6. SIGN TAB — Sidebar + Workspace
+   ═══════════════════════════════════════════════════════════════ */
+.sign-layout {
+  display:grid; grid-template-columns:340px 1fr; gap:14px;
+}
+@media(max-width:900px) {
+  .sign-layout { grid-template-columns:1fr; }
+}
+
+/* SIDEBAR */
+.side {
+  background:var(--paper); border-radius:var(--rl);
+  border:1px solid var(--bdr-l); overflow:hidden;
+  box-shadow:var(--sh-s);
+  height:fit-content;
+  position:sticky; top:80px;
+}
+.side-sec {
+  padding:14px 16px;
+  border-bottom:1px solid var(--bdr-l);
+}
+.side-sec:last-child { border-bottom:none; }
+.side-head {
+  display:flex; align-items:center; gap:8px;
+  margin-bottom:10px;
+}
+.side-head .num {
+  width:22px; height:22px; border-radius:6px;
+  background:var(--ink); color:var(--gold-l);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:10px;
+}
+.side-head h3 { font-size:11px; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:.5px; }
+
+/* Signer chips */
+.signer-grid {
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;
+}
+.signer-chip {
+  padding:8px 6px; border-radius:9px;
+  border:1.5px solid var(--bdr-l); background:var(--paper);
+  cursor:pointer; text-align:center;
+  transition:all var(--t-fast); position:relative;
+}
+.signer-chip:hover { border-color:var(--ink-m); }
+.signer-chip.sel {
+  border-color:var(--ink); background:rgba(27,42,74,.04);
+  box-shadow:0 0 0 3px rgba(27,42,74,.08);
+}
+.signer-chip .avatar {
+  width:30px; height:30px; margin:0 auto 4px;
+  background:linear-gradient(135deg, #c6d4e4, #dde6f1);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:11px; color:var(--ink-l);
+  overflow:hidden;
+}
+.signer-chip.sel .avatar {
+  background:linear-gradient(135deg, var(--ink), var(--ink-l));
+  color:var(--gold-l);
+}
+.signer-chip .avatar img { width:100%; height:100%; object-fit:contain; background:#fff; }
+.signer-chip .role { font-size:10px; font-weight:600; color:var(--ink); }
+.signer-chip .name { font-size:9px; color:var(--ink-m); margin-top:1px; }
+.signer-chip .chk {
+  position:absolute; top:3px; right:3px;
+  width:14px; height:14px; border-radius:50%;
+  background:var(--ink);
+  display:none; align-items:center; justify-content:center;
+}
+.signer-chip.sel .chk { display:flex; }
+.signer-chip .chk svg { width:8px; height:8px; color:var(--gold-l); }
+.signer-chip .status-dot {
+  position:absolute; bottom:4px; right:4px;
+  width:7px; height:7px; border-radius:50%;
+  background:var(--err); border:1.5px solid var(--paper);
+}
+.signer-chip .status-dot.ok { background:var(--ok); }
+
+/* Position picker */
+.pos-grid { display:flex; gap:6px; }
+.pos-btn {
+  flex:1; padding:8px 4px; font-size:11px;
+  border:1.5px solid var(--bdr-l); border-radius:7px;
+  background:var(--paper); color:var(--ink-m); font-weight:500;
+  transition:all var(--t-fast);
+}
+.pos-btn:hover { border-color:var(--ink-m); color:var(--ink); }
+.pos-btn.on {
+  border-color:var(--ink); background:rgba(27,42,74,.04);
+  color:var(--ink); font-weight:600;
+}
+
+/* Signer info inputs */
+.signer-inp {
+  display:grid; grid-template-columns:1fr; gap:6px;
+  margin-top:8px;
+}
+
+/* Action button */
+.side-action {
+  padding:14px 16px;
+  background:linear-gradient(135deg, rgba(27,42,74,.03), rgba(61,90,128,.05));
+}
+
+/* WORKSPACE (preview area) */
+.work {
+  background:var(--paper); border-radius:var(--rl);
+  border:1px solid var(--bdr-l); overflow:hidden;
+  box-shadow:var(--sh-s);
+  min-height:540px;
+  display:flex; flex-direction:column;
+}
+.work-head {
+  padding:12px 18px;
+  background:var(--pch-l);
+  border-bottom:1px solid var(--bdr-l);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  flex-wrap:wrap;
+}
+.work-head h2 { font-size:12px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:8px; }
+.work-head h2 svg { width:14px; height:14px; color:var(--ink-l); }
+.work-head .meta {
+  font-size:10px; color:var(--ink-m);
+  display:flex; align-items:center; gap:8px;
+}
+.work-head .meta .dot { width:4px; height:4px; border-radius:50%; background:var(--ink-m); }
+.work-body {
+  flex:1; position:relative;
+  background:linear-gradient(180deg, #c8d6e6 0%, #b8c9dc 100%);
+  padding:24px 20px;
+  overflow-y:auto;
+  max-height:calc(100vh - 280px);
+  min-height:400px;
+}
+
+/* Empty drop zone */
+.dropzone {
+  min-height:360px;
+  border:2.5px dashed var(--bdr-d);
+  border-radius:var(--rl);
+  background:var(--pch-l);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; transition:all var(--t);
+  padding:30px; text-align:center;
+  position:relative;
+}
+.dropzone:hover, .dropzone.drag-over {
+  border-color:var(--ink-l);
+  background:rgba(61,90,128,.04);
+  transform:scale(1.01);
+}
+.dropzone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.dropzone-icon {
+  width:72px; height:72px; margin-bottom:14px;
+  background:linear-gradient(135deg, #c6d4e4, #dde6f1);
+  border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 16px rgba(27,42,74,.08);
+}
+.dropzone-icon svg { width:32px; height:32px; color:var(--ink-l); }
+.dropzone h3 { font-size:15px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+.dropzone p { font-size:12px; color:var(--ink-m); }
+.dropzone .format-badge {
+  margin-top:10px; display:inline-block;
+  padding:3px 10px; border-radius:4px;
+  background:var(--paper); border:1px solid var(--bdr);
+  font-size:10px; font-weight:600; color:var(--ink-l);
+  letter-spacing:.5px;
+}
+
+/* Document preview styles */
+.doc-preview {
+  background:var(--paper);
+  box-shadow:0 4px 20px rgba(27,42,74,.12);
+  border-radius:2px;
+  margin:0 auto;
+  min-height:100%;
+  overflow:visible;
+}
+.doc-preview .docx-wrapper { padding:0; background:transparent; }
+.doc-preview section.docx { box-shadow:var(--sh); margin-bottom:14px !important; }
+
+/* Preview toolbar */
+.preview-info {
+  background:rgba(39,174,96,.1);
+  border-top:1px solid var(--bdr-l);
+  padding:10px 18px;
+  font-size:11px; color:var(--ok);
+  display:flex; align-items:center; gap:8px; font-weight:500;
+}
+.preview-info.signed { background:rgba(212,160,23,.1); color:var(--gold-d); }
+
+/* Action bar below preview */
+.act-bar {
+  background:var(--paper);
+  padding:14px 18px;
+  border-top:1px solid var(--bdr-l);
+  display:flex; align-items:center; gap:10px;
+  flex-wrap:wrap;
+}
+.act-bar .left { display:flex; align-items:center; gap:10px; flex:1; min-width:200px; }
+.act-bar .right { display:flex; gap:8px; flex-wrap:wrap; }
+.status-badge {
+  padding:5px 12px; border-radius:20px;
+  font-size:11px; font-weight:600;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.status-badge.wait { background:var(--pch-d); color:var(--ink-m); }
+.status-badge.ready { background:var(--ok-bg); color:var(--ok); }
+.status-badge.signed { background:rgba(212,160,23,.15); color:var(--gold-d); }
+.status-badge svg { width:11px; height:11px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   7. MANAGE TAB
+   ═══════════════════════════════════════════════════════════════ */
+.manage-grid {
+  display:grid; gap:14px;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:760px) {
+  .manage-grid { grid-template-columns:1fr; }
+}
+
+.card {
+  background:var(--paper); border-radius:var(--rl);
+  border:1px solid var(--bdr-l);
+  overflow:hidden; box-shadow:var(--sh-s);
+}
+.card-head {
+  padding:12px 16px;
+  background:var(--pch-l);
+  border-bottom:1px solid var(--bdr-l);
+  display:flex; align-items:center; gap:9px;
+}
+.card-head .num-badge {
+  width:26px; height:26px; border-radius:7px;
+  background:var(--ink); color:var(--gold-l);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:12px;
+}
+.card-head h3 { font-size:12px; font-weight:700; color:var(--ink); }
+.card-body { padding:14px 16px; }
+
+/* Signer list */
+.signer-list { display:flex; flex-direction:column; gap:10px; }
+.signer-item {
+  padding:12px;
+  background:var(--pch-l); border-radius:var(--r);
+  border:1px solid var(--bdr-l);
+  display:grid; grid-template-columns:100px 1fr; gap:12px;
+  align-items:start;
+}
+.signer-item .sig-box {
+  width:100px; height:70px;
+  background:
+    repeating-conic-gradient(#e2ebf4 0% 25%, transparent 0% 50%) 50% / 10px 10px,
+    #fff;
+  border:1px solid var(--bdr); border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.signer-item .sig-box img { max-width:100%; max-height:100%; object-fit:contain; }
+.signer-item .sig-box .placeholder { font-size:9px; color:var(--ink-m); font-style:italic; }
+.signer-item .info h4 {
+  font-size:12px; font-weight:700; color:var(--ink); margin-bottom:2px;
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+}
+.signer-item .info h4 .remove {
+  font-size:11px; color:var(--seal); cursor:pointer; line-height:1;
+  padding:2px 6px; border-radius:4px;
+}
+.signer-item .info h4 .remove:hover { background:rgba(192,57,43,.08); }
+.signer-item .info .sub { font-size:10px; color:var(--ink-m); margin-bottom:6px; }
+.signer-item .actions { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.signer-item input[type=file] { font-size:10px; max-width:140px; }
+.signer-item .chip-state {
+  padding:2px 7px; border-radius:10px; font-size:9px; font-weight:600;
+  background:var(--err-bg); color:var(--err);
+}
+.signer-item .chip-state.ok { background:var(--ok-bg); color:var(--ok); }
+
+/* Stamp section */
+.stamp-section {
+  display:flex; gap:14px; align-items:center;
+  padding:12px;
+  background:var(--pch-l); border-radius:var(--r);
+  border:1px solid var(--bdr-l);
+}
+.stamp-box {
+  width:90px; height:90px;
+  background:
+    repeating-conic-gradient(#e2ebf4 0% 25%, transparent 0% 50%) 50% / 10px 10px,
+    #fff;
+  border:1.5px solid var(--bdr); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; flex-shrink:0;
+}
+.stamp-box img { max-width:100%; max-height:100%; object-fit:contain; }
+.stamp-box .placeholder { font-size:9px; color:var(--ink-m); font-style:italic; }
+.stamp-info h4 { font-size:12px; font-weight:700; margin-bottom:2px; color:var(--seal); }
+.stamp-info p { font-size:10px; color:var(--ink-m); margin-bottom:8px; line-height:1.5; }
+.stamp-controls { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+
+/* Add signer form */
+.add-form {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  padding:12px;
+  background:var(--pch-l); border-radius:var(--r);
+  border:1px dashed var(--bdr);
+}
+.add-form .full { grid-column:1/-1; }
+
+/* ═══════════════════════════════════════════════════════════════
+   8. HISTORY TAB
+   ═══════════════════════════════════════════════════════════════ */
+.history-list { display:flex; flex-direction:column; gap:8px; }
+.history-item {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 14px;
+  background:var(--paper); border-radius:var(--r);
+  border:1px solid var(--bdr-l);
+  transition:all var(--t-fast);
+}
+.history-item:hover { box-shadow:var(--sh); transform:translateY(-1px); }
+.history-item .icon {
+  width:36px; height:36px; border-radius:9px;
+  background:linear-gradient(135deg, #c6d4e4, #dde6f1);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.history-item .icon svg { width:16px; height:16px; color:var(--ink-l); }
+.history-item .info { flex:1; min-width:0; }
+.history-item .info .name {
+  font-size:12px; font-weight:600; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.history-item .info .meta { font-size:10px; color:var(--ink-m); margin-top:2px; }
+.history-item .info .meta .sep { color:var(--bdr-d); margin:0 6px; }
+.history-item .tags { display:flex; gap:4px; flex-wrap:wrap; }
+.history-tag {
+  font-size:9px; font-weight:600; padding:2px 7px; border-radius:10px;
+  background:var(--pch); color:var(--ink-l);
+}
+.history-tag.stamp { background:rgba(192,57,43,.1); color:var(--seal); }
+.history-tag.pdf { background:rgba(212,160,23,.14); color:var(--gold-d); }
+.history-empty {
+  text-align:center; padding:40px 20px;
+  color:var(--ink-m); font-size:12px;
+}
+.history-empty svg { width:40px; height:40px; opacity:.3; margin-bottom:8px; }
+.history-stats {
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;
+  margin-bottom:14px;
+}
+.stat-card {
+  padding:14px; border-radius:var(--r);
+  background:var(--paper); border:1px solid var(--bdr-l);
+  text-align:center;
+}
+.stat-card .num { font-size:22px; font-weight:800; color:var(--ink); }
+.stat-card .lbl { font-size:10px; color:var(--ink-m); margin-top:2px; text-transform:uppercase; letter-spacing:.5px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   9. MODALS
+   ═══════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(27,42,74,.5);
+  backdrop-filter:blur(4px);
+  display:none; align-items:flex-start; justify-content:center;
+  padding:20px; overflow-y:auto;
+}
+.modal-overlay.show { display:flex; animation:fadeIn .2s; }
+.modal {
+  background:var(--paper); border-radius:var(--rxl);
+  width:100%; max-width:560px;
+  box-shadow:var(--sh-xl);
+  overflow:hidden;
+  animation:modalIn .3s ease;
+  margin:auto 0;
+}
+.modal.wide { max-width:720px; }
+@keyframes modalIn { from{opacity:0; transform:translateY(20px) scale(.97);} to{opacity:1; transform:translateY(0) scale(1);} }
+.modal-head {
+  padding:14px 20px;
+  background:linear-gradient(135deg, var(--ink), var(--ink-l));
+  color:#fff;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.modal-head h2 { font-size:14px; font-weight:700; }
+.modal-close {
+  width:28px; height:28px; border-radius:7px;
+  background:rgba(255,255,255,.12); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; transition:all var(--t-fast);
+}
+.modal-close:hover { background:rgba(255,255,255,.2); }
+.modal-body { padding:20px; max-height:78vh; overflow-y:auto; }
+
+/* Guide specific */
+.guide-section {
+  padding-bottom:16px; margin-bottom:16px;
+  border-bottom:1px solid var(--bdr-l);
+}
+.guide-section:last-child { border:none; padding-bottom:0; margin-bottom:0; }
+.guide-head { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+.guide-num {
+  width:28px; height:28px; border-radius:8px;
+  background:linear-gradient(135deg, var(--ink), var(--ink-l));
+  color:var(--gold-l);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:12px; flex-shrink:0;
+}
+.guide-title { font-size:13px; font-weight:700; margin-bottom:2px; }
+.guide-desc { font-size:11px; color:var(--ink-m); line-height:1.6; }
+.guide-note {
+  background:rgba(212,160,23,.08);
+  border-left:3px solid var(--gold);
+  padding:10px 12px; margin-top:8px;
+  font-size:11px; line-height:1.6; color:var(--ink);
+  border-radius:0 6px 6px 0;
+}
+.guide-tip {
+  background:rgba(39,174,96,.08);
+  border-left:3px solid var(--ok);
+  padding:10px 12px; margin-top:8px;
+  font-size:11px; line-height:1.6;
+  border-radius:0 6px 6px 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   10. LOADING
+   ═══════════════════════════════════════════════════════════════ */
+.loading {
+  position:fixed; inset:0; z-index:9998;
+  background:rgba(27,42,74,.35);
+  backdrop-filter:blur(4px);
+  display:none; align-items:center; justify-content:center;
+}
+.loading.show { display:flex; }
+.loading-box {
+  background:var(--paper); border-radius:var(--rl);
+  padding:26px 38px; text-align:center;
+  box-shadow:var(--sh-xl);
+}
+.spinner {
+  width:32px; height:32px;
+  border:3px solid var(--bdr);
+  border-top-color:var(--ink);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  margin:0 auto 12px;
+}
+@keyframes spin { to{transform:rotate(360deg);} }
+.loading-box p { font-size:12px; color:var(--ink); font-weight:500; }
+.loading-box .sub { font-size:10px; color:var(--ink-m); margin-top:3px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   11. PRINT (for PDF export)
+   ═══════════════════════════════════════════════════════════════ */
+@media print {
+  body { background:#fff !important; }
+  .hdr, .tabs, .side, .work-head, .act-bar, .toast-wrap,
+  .modal-overlay, .loading, .onb, .hide-on-print { display:none !important; }
+  .main { padding:0 !important; max-width:none !important; }
+  .work, .work-body { box-shadow:none !important; border:none !important; background:#fff !important; min-height:auto !important; max-height:none !important; padding:0 !important; overflow:visible !important; }
+  .doc-preview { box-shadow:none !important; }
+  .sign-layout { grid-template-columns:1fr !important; }
+  .tab-pane, .tab-pane#tab-sign { display:block !important; }
+  @page { size:A4; margin:0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   12. RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media(max-width:640px) {
+  .hdr-inner { padding:10px 14px; flex-wrap:wrap; }
+  .hdr-title h1 { font-size:12px; }
+  .hdr-stats { order:3; width:100%; justify-content:flex-start; margin-left:0; }
+  .hdr-btns { margin-left:auto; }
+  .main { padding:12px 12px 30px; }
+  .tabs { font-size:11px; }
+  .signer-grid { grid-template-columns:repeat(3, 1fr); }
+  .add-form { grid-template-columns:1fr; }
+  .signer-item { grid-template-columns:70px 1fr; }
+  .row2 { flex-direction:column; gap:0; }
+  .history-stats { grid-template-columns:1fr 1fr; }
+  .side { position:static; }
+}
+
+.footer {
+  text-align:center; padding:16px;
+  font-size:10px; color:var(--ink-m); opacity:.7;
+}
+.footer b { color:var(--ink-l); }
 </style>
 </head>
 <body>
 
-<!-- ===== REGISTRATION ===== -->
-<div class="rov" id="regOv">
-<div class="rw">
-    <div class="rl"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></div><h1>Chèn Chữ Ký vào File Word</h1><p>Đăng ký thông tin đơn vị để bắt đầu sử dụng</p></div>
-    <div class="rc">
-        <h2>📋 Khai báo thông tin đơn vị</h2>
-        <p class="desc">Thông tin sẽ được lưu lại để cá nhân hoá phần mềm và đồng bộ lên Google Sheets.</p>
-        <div class="rf"><label>Tên đơn vị <span class="req">*</span></label><input type="text" id="rUnit" placeholder="VD: Trường Tiểu học Diễn Liên"></div>
-        <div class="rr"><div class="rf"><label>Xã <span class="req">*</span></label><input type="text" id="rDist" placeholder="VD: Quảng Châu"></div><div class="rf"><label>Tỉnh <span class="req">*</span></label><input type="text" id="rProv" placeholder="VD: Nghệ An"></div></div>
-        <div class="rr"><div class="rf"><label>Cấp học <span class="req">*</span></label><select id="rLvl"><option value="">-- Chọn --</option><option value="Mầm non">Mầm non</option><option value="Tiểu học" selected>Tiểu học</option><option value="THCS">THCS</option><option value="THPT">THPT</option><option value="Khác">Khác</option></select></div><div class="rf"><label>SĐT <span class="req">*</span></label><input type="tel" id="rPhone" placeholder="0912 345 ..."></div></div>
-        <div class="rf"><label>Họ tên người đăng ký <span class="req">*</span></label><input type="text" id="rContact" placeholder="VD: Nguyễn Văn A"></div>
-        <div class="rf"><label>Email</label><input type="email" id="rEmail" placeholder="email@gmail.com"></div>
-        <button class="br" id="btnReg" onclick="submitReg()">✅ Xác nhận & Bắt đầu sử dụng</button>
-        <p class="rn">Thiết kế: <b>Chung Trần</b> — Zalo: 0913 031 073</p>
+<!-- ═══════════════════════════════════════════════════════════════
+     ONBOARDING WIZARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="onb" id="onb">
+  <div class="onb-wrap">
+    <div class="onb-logo">
+      <div class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+        </svg>
+      </div>
+      <h1>Hệ Thống Chữ Ký Số Văn Bản</h1>
+      <p>Chèn chữ ký và con dấu vào văn bản Word theo Nghị định 30/2020</p>
     </div>
-</div>
-</div>
 
-<!-- ===== SETTINGS MODAL ===== -->
-<div class="stov" id="stOv" onclick="if(event.target===this)closeSt()">
-<div class="stm">
-    <div class="sth"><h2>⚙️ Cài đặt đơn vị</h2><button class="gc" onclick="closeSt()">✕</button></div>
-    <div class="stb">
-        <div class="rf"><label>Tên đơn vị</label><input type="text" id="sUnit" class="ti"></div>
-        <div class="rr"><div class="rf"><label>Xã</label><input type="text" id="sDist" class="ti"></div><div class="rf"><label>Tỉnh</label><input type="text" id="sProv" class="ti"></div></div>
-        <div class="rr"><div class="rf"><label>Cấp học</label><select id="sLvl" class="ti"><option value="Mầm non">Mầm non</option><option value="Tiểu học">Tiểu học</option><option value="THCS">THCS</option><option value="THPT">THPT</option><option value="Khác">Khác</option></select></div><div class="rf"><label>SĐT</label><input type="tel" id="sPhone" class="ti"></div></div>
-        <div class="rf"><label>Người đăng ký</label><input type="text" id="sContact" class="ti"></div>
-        <button class="br" onclick="saveSt()" style="margin-top:8px">💾 Lưu cài đặt</button>
-        <button onclick="resetAll()" style="width:100%;padding:8px;background:none;border:1.5px solid var(--seal);color:var(--seal);border-radius:var(--r);font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;margin-top:6px">🗑 Xoá toàn bộ dữ liệu & đăng ký lại</button>
+    <div class="onb-progress">
+      <div class="onb-dot active" data-step="1"></div>
+      <div class="onb-dot" data-step="2"></div>
+      <div class="onb-dot" data-step="3"></div>
+      <div class="onb-dot" data-step="4"></div>
     </div>
-</div>
-</div>
 
-<!-- ===== GUIDE ===== -->
-<div class="gov" id="guideOv" onclick="if(event.target===this)closeG()">
-<div class="gm">
-    <div class="gh"><h2>📖 Hướng dẫn sử dụng</h2><button class="gc" onclick="closeG()">✕</button></div>
-    <div class="gb">
+    <div class="onb-card">
 
-        <!-- GIỚI THIỆU -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">★</div><div><div class="gst">Giới thiệu phần mềm</div><div class="gsd">Phần mềm giúp bạn <b>chèn chữ ký và con dấu</b> vào file Word (.docx) nhanh chóng, đúng thể thức văn bản hành chính theo <b>Nghị định 30/2020/NĐ-CP</b>.</div></div></div>
-            <div class="gti" style="margin-top:4px">
-                <b>✅ Ưu điểm nổi bật:</b><br>
-                • Chạy trực tiếp trên trình duyệt — không cần cài đặt phần mềm<br>
-                • File Word được xử lý <b>ngay trên máy của bạn</b> — không gửi lên internet<br>
-                • Chữ ký + con dấu đặt đúng vị trí, không bị trôi khi mở trên Word<br>
-                • Con dấu đường kính 3,28cm, trùm 1/3 chữ ký theo đúng quy định<br>
-                • Hỗ trợ xuất file PDF<br>
-                • Nhiều đơn vị cùng sử dụng, dữ liệu đăng ký được quản lý tập trung
+      <!-- STEP 1: Welcome -->
+      <div class="onb-step active" data-step="1">
+        <h2>👋 Chào mừng bạn!</h2>
+        <p class="desc">Chỉ cần <b>3 bước</b> là bạn đã có thể ký số văn bản:</p>
+        <div style="background:var(--pch-l); padding:14px; border-radius:var(--r); border:1px solid var(--bdr-l); margin-bottom:10px;">
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="width:28px; height:28px; background:var(--ink); color:var(--gold-l); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0;">1</div>
+            <div><b style="font-size:12px;">Khai báo đơn vị</b><div style="font-size:11px; color:var(--ink-m); margin-top:2px;">Tên trường, xã, tỉnh, cấp học…</div></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <div style="width:28px; height:28px; background:var(--ink); color:var(--gold-l); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0;">2</div>
+            <div><b style="font-size:12px;">Thêm chữ ký & con dấu</b><div style="font-size:11px; color:var(--ink-m); margin-top:2px;">Upload ảnh PNG nền trong suốt</div></div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <div style="width:28px; height:28px; background:var(--ok); color:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0;">✓</div>
+            <div><b style="font-size:12px; color:var(--ok);">Ký văn bản — thả file, tải về!</b><div style="font-size:11px; color:var(--ink-m); margin-top:2px;">Nhanh gọn, đúng thể thức NĐ 30/2020</div></div>
+          </div>
+        </div>
+        <div class="guide-tip">
+          🔒 <b>An toàn:</b> Chữ ký, con dấu và văn bản được xử lý <b>100% trên máy của bạn</b> — không gửi lên internet.
+        </div>
+        <div class="onb-actions">
+          <span></span>
+          <button class="btn btn-primary btn-lg" onclick="onbNext()">Bắt đầu →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Unit info -->
+      <div class="onb-step" data-step="2">
+        <h2>📋 Khai báo đơn vị</h2>
+        <p class="desc">Thông tin được lưu lại để cá nhân hoá phần mềm.</p>
+
+        <div class="field">
+          <label>Tên đơn vị <span class="req">*</span></label>
+          <input type="text" class="input" id="oUnit" placeholder="VD: Trường Tiểu học Diễn Liên">
+        </div>
+        <div class="row2">
+          <div class="field"><label>Xã/Phường <span class="req">*</span></label><input type="text" class="input" id="oDist" placeholder="Quảng Châu"></div>
+          <div class="field"><label>Tỉnh/TP <span class="req">*</span></label><input type="text" class="input" id="oProv" placeholder="Nghệ An"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Cấp học <span class="req">*</span></label>
+            <select class="select" id="oLvl">
+              <option value="">-- Chọn --</option>
+              <option value="Mầm non">Mầm non</option>
+              <option value="Tiểu học" selected>Tiểu học</option>
+              <option value="THCS">THCS</option>
+              <option value="THPT">THPT</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="field"><label>SĐT <span class="req">*</span></label><input type="tel" class="input" id="oPhone" placeholder="0912 345 678"></div>
+        </div>
+        <div class="field"><label>Họ tên người đăng ký <span class="req">*</span></label><input type="text" class="input" id="oContact" placeholder="Nguyễn Văn A"></div>
+        <div class="field"><label>Email</label><input type="email" class="input" id="oEmail" placeholder="email@gmail.com"></div>
+
+        <div class="onb-actions">
+          <button class="btn btn-ghost btn-sm" onclick="onbPrev()">← Quay lại</button>
+          <button class="btn btn-primary btn-lg" onclick="onbSaveOrg()">Tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Signature + Stamp -->
+      <div class="onb-step" data-step="3">
+        <h2>✍️ Chữ ký & con dấu</h2>
+        <p class="desc">Upload ảnh PNG nền trong suốt. Chữ ký thường dùng 400×200px, con dấu 350×350px.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:10px; font-weight:600; color:var(--ink); text-transform:uppercase; letter-spacing:.4px;">Chữ ký Hiệu trưởng</label>
+            <div class="upl-box" id="oUpSig" style="margin-top:4px;">
+              <input type="file" id="oFileSig" accept=".png,image/png">
+              <div class="upl-preview" id="oPrevSig"><div class="empty">Chưa có ảnh</div></div>
+              <div class="upl-label"><b>Nhấn để chọn</b> ảnh PNG</div>
             </div>
+          </div>
+          <div>
+            <label style="font-size:10px; font-weight:600; color:var(--ink); text-transform:uppercase; letter-spacing:.4px;">Con dấu (tuỳ chọn)</label>
+            <div class="upl-box" id="oUpStamp" style="margin-top:4px;">
+              <input type="file" id="oFileStamp" accept=".png,image/png">
+              <div class="upl-preview stamp-preview" id="oPrevStamp"><div class="empty">Chưa có ảnh</div></div>
+              <div class="upl-label"><b>Nhấn để chọn</b> ảnh PNG</div>
+            </div>
+          </div>
         </div>
 
-        <!-- BƯỚC 1 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">1</div><div><div class="gst">Đăng ký thông tin đơn vị (chỉ làm 1 lần)</div><div class="gsd">Khi mở phần mềm lần đầu tiên, màn hình đăng ký sẽ tự động hiện ra.</div></div></div>
-            <div class="gil"><svg width="300" height="155" viewBox="0 0 300 155">
-                <rect x="10" y="3" width="280" height="149" rx="10" fill="#fff" stroke="#e0d8cc" stroke-width="1.5"/>
-                <rect x="10" y="3" width="280" height="32" rx="10" fill="#1b2a4a"/><rect x="10" y="24" width="280" height="11" fill="#1b2a4a"/>
-                <text x="150" y="23" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">📋 Khai báo thông tin đơn vị</text>
-                <text x="24" y="50" font-size="7" fill="#8a9bb5" font-weight="600">TÊN ĐƠN VỊ *</text>
-                <rect x="24" y="53" width="252" height="17" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="32" y="65" font-size="9" fill="#3d5a80">Trường Mầm non Diễn Liên</text>
-                <text x="24" y="82" font-size="7" fill="#8a9bb5" font-weight="600">XÃ *</text>
-                <rect x="24" y="85" width="120" height="17" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="32" y="97" font-size="9" fill="#3d5a80">Quảng Châu</text>
-                <text x="158" y="82" font-size="7" fill="#8a9bb5" font-weight="600">TỈNH *</text>
-                <rect x="158" y="85" width="118" height="17" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="166" y="97" font-size="9" fill="#3d5a80">Nghệ An</text>
-                <text x="24" y="114" font-size="7" fill="#8a9bb5" font-weight="600">CẤP HỌC *</text>
-                <rect x="24" y="117" width="120" height="17" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="32" y="129" font-size="9" fill="#3d5a80">Mầm non</text>
-                <text x="158" y="114" font-size="7" fill="#8a9bb5" font-weight="600">SĐT *</text>
-                <rect x="158" y="117" width="118" height="17" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="166" y="129" font-size="9" fill="#3d5a80">0912 345 ...</text>
-                <rect x="24" y="138" width="252" height="10" rx="4" fill="#1b2a4a"/>
-                <text x="150" y="146" text-anchor="middle" font-size="6" font-weight="600" fill="#f0c75e">✅ Xác nhận &amp; Bắt đầu sử dụng</text>
-            </svg></div>
-            <div class="gno"><b>Bạn cần điền đầy đủ:</b><br>
-                ① <b>Tên đơn vị</b> — ghi đầy đủ, VD: "Trường Mầm non Diễn Liên"<br>
-                ② <b>Xã</b> — VD: "Quảng Châu"<br>
-                ③ <b>Tỉnh</b> — VD: "Nghệ An"<br>
-                ④ <b>Cấp học</b> — chọn: Mầm non / Tiểu học / THCS / THPT<br>
-                ⑤ <b>Số điện thoại</b> liên hệ<br>
-                ⑥ <b>Họ tên</b> người đăng ký<br>
-                ⑦ <b>Email</b> (không bắt buộc)<br><br>
-                👉 Nhấn <b>"✅ Xác nhận &amp; Bắt đầu sử dụng"</b> để hoàn tất.<br>
-                👉 Muốn sửa lại sau: nhấn nút <b>⚙️ Cài đặt</b> trên thanh công cụ.
-            </div>
+        <div class="field">
+          <label>Họ tên Hiệu trưởng <span class="req">*</span></label>
+          <input type="text" class="input" id="oHTName" placeholder="VD: Nguyễn Văn A">
         </div>
 
-        <!-- BƯỚC 2 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">2</div><div><div class="gst">Chuẩn bị ảnh chữ ký (PNG nền trong suốt)</div><div class="gsd">Trước khi chèn chữ ký, bạn cần có ảnh chữ ký dạng PNG với nền trong suốt (transparent).</div></div></div>
-            <div class="gil"><svg width="380" height="110" viewBox="0 0 380 110">
-                <rect x="5" y="8" width="75" height="55" rx="5" fill="#fff" stroke="#e0d8cc"/>
-                <path d="M15 42 Q25 22 38 40 Q48 50 60 34 Q68 26 72 36" stroke="#1b2a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <text x="42" y="76" text-anchor="middle" font-size="7" fill="#1b2a4a" font-weight="600">① Ký trên</text>
-                <text x="42" y="86" text-anchor="middle" font-size="7" fill="#1b2a4a">giấy trắng</text>
-                <path d="M84 35 L108 35" stroke="#d4a017" stroke-width="1.5" marker-end="url(#aY2)"/>
-                <defs><marker id="aY2" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5Z" fill="#d4a017"/></marker></defs>
-                <rect x="112" y="3" width="60" height="64" rx="6" fill="#f5f0e8" stroke="#e0d8cc"/>
-                <rect x="118" y="12" width="48" height="32" rx="3" fill="#fff"/>
-                <path d="M124 32 Q131 20 138 30 Q143 36 152 26" stroke="#1b2a4a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-                <circle cx="142" cy="58" r="3" fill="#e0d8cc"/>
-                <text x="142" y="80" text-anchor="middle" font-size="7" fill="#1b2a4a" font-weight="600">② Chụp ảnh</text>
-                <text x="142" y="90" text-anchor="middle" font-size="7" fill="#1b2a4a">rõ nét</text>
-                <path d="M176 35 L198 35" stroke="#d4a017" stroke-width="1.5" marker-end="url(#aY2)"/>
-                <rect x="202" y="8" width="75" height="55" rx="5" fill="#e8f5e9" stroke="#27ae60" stroke-width="1.5"/>
-                <text x="239" y="28" text-anchor="middle" font-size="7" font-weight="600" fill="#2e7d32">remove.bg</text>
-                <text x="239" y="39" text-anchor="middle" font-size="6" fill="#27ae60">hoặc</text>
-                <text x="239" y="49" text-anchor="middle" font-size="7" font-weight="600" fill="#2e7d32">PhotoRoom</text>
-                <text x="239" y="80" text-anchor="middle" font-size="7" fill="#1b2a4a" font-weight="600">③ Xoá nền</text>
-                <text x="239" y="90" text-anchor="middle" font-size="7" fill="#1b2a4a">→ Lưu PNG</text>
-                <path d="M281 35 L303 35" stroke="#d4a017" stroke-width="1.5" marker-end="url(#aY2)"/>
-                <rect x="307" y="8" width="68" height="55" rx="5" fill="#fff" stroke="#27ae60" stroke-width="1.5"/>
-                <defs><pattern id="ck2" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#f0f0f0"/><rect x="4" y="4" width="4" height="4" fill="#f0f0f0"/></pattern></defs>
-                <rect x="312" y="13" width="58" height="45" rx="3" fill="url(#ck2)"/>
-                <path d="M320 40 Q330 22 342 38 Q350 46 360 32" stroke="#1b2a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <text x="341" y="76" text-anchor="middle" font-size="7" font-weight="600" fill="#27ae60">④ Ảnh PNG</text>
-                <text x="341" y="86" text-anchor="middle" font-size="7" fill="#27ae60">nền trong suốt</text>
-            </svg></div>
-            <div class="gno">
-                <b>Hướng dẫn chi tiết tạo ảnh chữ ký:</b><br><br>
-                <b>Bước 2.1:</b> Lấy một tờ giấy trắng sạch, dùng bút mực <b>đen hoặc xanh đậm</b> ký tên thật rõ ràng.<br><br>
-                <b>Bước 2.2:</b> Dùng điện thoại chụp ảnh chữ ký:<br>
-                &nbsp;&nbsp;• Đặt giấy trên mặt phẳng, chụp từ trên xuống (vuông góc)<br>
-                &nbsp;&nbsp;• Đảm bảo ánh sáng đều, không bị bóng<br>
-                &nbsp;&nbsp;• Chỉ chụp phần chữ ký, không cần cả tờ giấy<br><br>
-                <b>Bước 2.3:</b> Xoá nền trắng để có ảnh nền trong suốt:<br>
-                &nbsp;&nbsp;• Truy cập <b>remove.bg</b> (miễn phí) trên trình duyệt<br>
-                &nbsp;&nbsp;• Hoặc dùng app <b>PhotoRoom</b> trên điện thoại<br>
-                &nbsp;&nbsp;• Upload ảnh → nền tự động bị xoá → tải về file <b>PNG</b><br><br>
-                <b>Bước 2.4:</b> Kiểm tra: mở ảnh PNG, nền phải là <b>ô ca-rô trắng xám</b> (nền trong suốt), không phải nền trắng đặc.<br><br>
-                <b>📐 Kích thước khuyến nghị:</b><br>
-                &nbsp;&nbsp;• Chữ ký: <b>400 × 200 pixel</b><br>
-                &nbsp;&nbsp;• Con dấu: <b>350 × 350 pixel</b> (tương đương đường kính 3,28cm khi in)
-            </div>
+        <div class="guide-tip">
+          💡 Chưa có ảnh? Tạo nhanh tại <b>remove.bg</b> hoặc <b>PhotoRoom</b> để xoá nền. Bạn có thể bỏ qua bước này và thêm sau trong <b>⚙️ Quản lý</b>.
         </div>
 
-        <!-- BƯỚC 3 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">3</div><div><div class="gst">Upload ảnh chữ ký vào phần mềm</div><div class="gsd">Sau khi có ảnh PNG, bạn cần tải lên phần mềm cho từng người ký.</div></div></div>
-            <div class="gil"><svg width="360" height="100" viewBox="0 0 360 100">
-                <rect x="10" y="5" width="100" height="24" rx="6" fill="#1b2a4a"/>
-                <text x="60" y="21" text-anchor="middle" font-size="8" font-weight="600" fill="#f0c75e">⚙️ Quản lý chữ ký</text>
-                <rect x="10" y="33" width="340" height="60" rx="7" fill="#fff" stroke="#e0d8cc"/>
-                <text x="24" y="50" font-size="8" font-weight="600" fill="#1b2a4a">Hiệu trưởng — Nguyễn Văn A</text>
-                <rect x="24" y="55" width="80" height="30" rx="4" fill="url(#ck2)" stroke="#e0d8cc"/>
-                <path d="M32 72 Q42 58 52 70 Q58 76 70 64 Q78 58 90 68" stroke="#1b2a4a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-                <rect x="120" y="58" width="100" height="22" rx="4" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="170" y="72" text-anchor="middle" font-size="7" fill="#8a9bb5">Chọn file PNG...</text>
-                <rect x="228" y="58" width="40" height="22" rx="4" fill="#1b2a4a"/>
-                <text x="248" y="72" text-anchor="middle" font-size="8" font-weight="600" fill="#fff">Lưu</text>
-                <rect x="280" y="58" width="56" height="22" rx="10" fill="#eafaf1"/>
-                <text x="308" y="72" text-anchor="middle" font-size="7" font-weight="600" fill="#27ae60">✓ Có chữ ký</text>
-            </svg></div>
-            <div class="gno">
-                <b>Cách upload ảnh chữ ký:</b><br><br>
-                <b>Bước 3.1:</b> Nhấn vào tab <b>"⚙️ Quản lý chữ ký"</b> ở phía trên màn hình.<br><br>
-                <b>Bước 3.2:</b> Tìm tên người ký cần upload (VD: Hiệu trưởng — Nguyễn Văn A).<br><br>
-                <b>Bước 3.3:</b> Nhấn <b>"Chọn file"</b> → chọn ảnh PNG đã chuẩn bị ở Bước 2.<br><br>
-                <b>Bước 3.4:</b> Nhấn nút <b>"Lưu"</b>. Nếu thành công, ô xem trước sẽ hiển thị chữ ký và trạng thái chuyển sang <b>"✓ Có chữ ký"</b>.<br><br>
-                <b>Bước 3.5:</b> Làm tương tự cho <b>con dấu</b> (phần "🔴 Con dấu" phía dưới).<br><br>
-                <b>Bước 3.6:</b> Nếu muốn thêm người ký mới, kéo xuống <b>"+ Thêm người ký mới"</b> → điền đầy đủ → nhấn <b>"+ Thêm"</b>.
-            </div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost btn-sm" onclick="onbPrev()">← Quay lại</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" onclick="onbNext()">Bỏ qua</button>
+            <button class="btn btn-primary btn-lg" onclick="onbSaveAssets()">Tiếp theo →</button>
+          </div>
         </div>
+      </div>
 
-        <!-- BƯỚC 4 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">4</div><div><div class="gst">Chọn file Word cần chèn chữ ký</div><div class="gsd">Quay lại tab <b>"✍️ Chèn chữ ký"</b> để bắt đầu ký văn bản.</div></div></div>
-            <div class="gil"><svg width="320" height="85" viewBox="0 0 320 85">
-                <rect x="10" y="5" width="300" height="75" rx="8" fill="#faf7f2" stroke="#e0d8cc" stroke-width="1.5" stroke-dasharray="5 3"/>
-                <rect x="125" y="14" width="70" height="30" rx="8" fill="rgba(61,90,128,0.08)"/>
-                <text x="160" y="33" text-anchor="middle" font-size="16" fill="#3d5a80">📄</text>
-                <text x="160" y="56" text-anchor="middle" font-size="10" fill="#8a9bb5"><tspan font-weight="600" fill="#3d5a80">Nhấn để chọn</tspan> hoặc kéo thả file</text>
-                <text x="160" y="70" text-anchor="middle" font-size="8" fill="#c0c0c0">Chỉ hỗ trợ file .docx</text>
-                <rect x="270" y="0" width="32" height="40" rx="3" fill="#fff" stroke="#3d5a80" stroke-width="1.5" transform="rotate(-10 286 20)"/>
-                <text x="286" y="24" text-anchor="middle" font-size="7" fill="#3d5a80" font-weight="700" transform="rotate(-10 286 20)">.docx</text>
-            </svg></div>
-            <div class="gno">
-                <b>Cách chọn file:</b><br><br>
-                <b>Cách 1:</b> Nhấn vào vùng upload → cửa sổ chọn file hiện ra → tìm và chọn file Word → nhấn <b>"Open"</b>.<br><br>
-                <b>Cách 2:</b> Mở thư mục chứa file trên máy tính → <b>kéo và thả</b> file vào vùng upload.<br><br>
-                Khi chọn thành công, vùng upload chuyển <b>màu xanh</b> và hiển thị tên file.<br><br>
-                ⚠️ <b>Lưu ý:</b> Chỉ hỗ trợ <b>.docx</b>. Nếu file là <b>.doc</b> cũ: mở Word → File → Save As → chọn .docx → lưu lại.
-            </div>
+      <!-- STEP 4: Ready -->
+      <div class="onb-step" data-step="4">
+        <div style="text-align:center; padding:20px 0 10px;">
+          <div style="width:72px; height:72px; margin:0 auto 16px; background:linear-gradient(135deg, var(--ok), #1e8449); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(39,174,96,.3);">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+          </div>
+          <h2 style="margin-bottom:6px;">🎉 Đã sẵn sàng!</h2>
+          <p class="desc" style="margin-bottom:18px;">Phần mềm đã được cấu hình xong. Giờ bạn chỉ cần <b>thả file Word</b> vào để ký.</p>
         </div>
-
-        <!-- BƯỚC 5 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">5</div><div><div class="gst">Chọn người ký và tuỳ chỉnh</div><div class="gsd">Chọn người cần ký, vị trí đặt chữ ký, bật/tắt con dấu và xuất PDF.</div></div></div>
-            <div class="gil"><svg width="370" height="120" viewBox="0 0 370 120">
-                <rect x="5" y="5" width="68" height="58" rx="6" fill="#fff" stroke="#e0d8cc"/>
-                <circle cx="39" cy="22" r="11" fill="rgba(27,42,74,0.08)"/>
-                <text x="39" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="#3d5a80">HT</text>
-                <text x="39" y="44" text-anchor="middle" font-size="6" font-weight="600" fill="#1b2a4a">Hiệu trưởng</text>
-                <text x="39" y="54" text-anchor="middle" font-size="5" fill="#8a9bb5">Nguyễn Văn A</text>
-                <rect x="78" y="5" width="68" height="58" rx="6" fill="rgba(27,42,74,0.03)" stroke="#1b2a4a" stroke-width="2"/>
-                <circle cx="112" cy="22" r="11" fill="#1b2a4a"/>
-                <text x="112" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="#f0c75e">PH</text>
-                <text x="112" y="44" text-anchor="middle" font-size="6" font-weight="600" fill="#1b2a4a">P.Hiệu trưởng</text>
-                <text x="112" y="54" text-anchor="middle" font-size="5" fill="#8a9bb5">Trần Thị B</text>
-                <circle cx="138" cy="11" r="6" fill="#1b2a4a"/>
-                <text x="138" y="14" text-anchor="middle" font-size="7" fill="#f0c75e">✓</text>
-                <rect x="151" y="5" width="68" height="58" rx="6" fill="#fff" stroke="#e0d8cc"/>
-                <circle cx="185" cy="22" r="11" fill="rgba(27,42,74,0.08)"/>
-                <text x="185" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="#3d5a80">TT</text>
-                <text x="185" y="44" text-anchor="middle" font-size="6" font-weight="600" fill="#1b2a4a">Tổ trưởng CM</text>
-                <rect x="230" y="5" width="135" height="58" rx="6" fill="#faf7f2" stroke="#e0d8cc"/>
-                <text x="297" y="20" text-anchor="middle" font-size="7" font-weight="600" fill="#1b2a4a">VỊ TRÍ CHỮ KÝ</text>
-                <rect x="240" y="26" width="50" height="14" rx="4" fill="#fff" stroke="#e0d8cc"/><text x="265" y="36" text-anchor="middle" font-size="7" fill="#8a9bb5">↙ Trái</text>
-                <rect x="295" y="26" width="60" height="14" rx="4" fill="rgba(27,42,74,0.04)" stroke="#1b2a4a" stroke-width="1.5"/><text x="325" y="36" text-anchor="middle" font-size="7" font-weight="600" fill="#1b2a4a">↘ Phải ★</text>
-                <rect x="240" y="46" width="12" height="12" rx="3" fill="#1b2a4a"/>
-                <text x="258" y="55" font-size="7" fill="#1b2a4a">Con dấu 3,28cm</text>
-                <rect x="50" y="72" width="270" height="42" rx="6" fill="#fff" stroke="#e0d8cc"/>
-                <rect x="60" y="78" width="120" height="3" rx="1" fill="#e0d8cc"/>
-                <rect x="60" y="84" width="90" height="3" rx="1" fill="#e0d8cc"/>
-                <text x="285" y="82" font-size="6" font-weight="600" fill="#1b2a4a" text-anchor="end">PHÓ HIỆU TRƯỞNG</text>
-                <path d="M258 86 Q266 78 274 87 Q280 92 290 82" stroke="#c0392b" stroke-width="1" fill="none"/>
-                <circle cx="256" cy="92" r="8" fill="none" stroke="#c0392b" stroke-width="0.8" opacity="0.6"/>
-                <text x="285" y="104" font-size="6" font-weight="600" fill="#1b2a4a" text-anchor="end">Trần Thị B</text>
-            </svg></div>
-            <div class="gno">
-                <b>Hướng dẫn chi tiết:</b><br><br>
-                <b>Bước 5.1 — Chọn người ký:</b> Nhấn vào thẻ tên người ký. Thẻ được chọn có viền đậm và dấu ✓.<br><br>
-                <b>Bước 5.2 — Chọn vị trí:</b><br>
-                &nbsp;&nbsp;• <b>↘ Phải</b> (mặc định) — vị trí phổ biến nhất trong văn bản hành chính<br>
-                &nbsp;&nbsp;• <b>↙ Trái</b> — dùng khi cần 2 chữ ký đối xứng<br><br>
-                <b>Bước 5.3 — Bật con dấu:</b> Nhấn công tắc <b>"Chèn con dấu"</b>. Con dấu ĐK 3,28cm, trùm 1/3 chữ ký theo NĐ 30/2020.<br><br>
-                <b>Bước 5.4 — Bật xuất PDF:</b> Nhấn công tắc <b>"Xuất thêm file PDF"</b> nếu cần bản PDF.<br><br>
-                <b>Bước 5.5 — Tuỳ chỉnh:</b> Ô <b>"Chức danh"</b> và <b>"Họ tên"</b> tự động điền. Bạn có thể sửa lại nếu cần.
-            </div>
+        <div style="background:var(--pch-l); padding:12px 14px; border-radius:var(--r); border:1px solid var(--bdr-l); font-size:11px; line-height:1.7;">
+          <b>Các bước tiếp theo:</b><br>
+          1️⃣ Ở tab <b>"Ký nhanh"</b>: Kéo thả file .docx vào → chọn người ký → nhấn <b>Ký & Tải về</b><br>
+          2️⃣ Thêm người ký khác trong tab <b>"⚙️ Quản lý"</b><br>
+          3️⃣ Cấu hình đồng bộ Google Sheets ở <b>⚙️ Cài đặt</b> (tuỳ chọn)
         </div>
-
-        <!-- BƯỚC 6 -->
-        <div class="gs">
-            <div class="gsh"><div class="gsn">6</div><div><div class="gst">Nhấn "Chèn chữ ký" và tải file</div><div class="gsd">Bước cuối cùng — nhấn nút và nhận file đã ký.</div></div></div>
-            <div class="gil"><svg width="380" height="55" viewBox="0 0 380 55">
-                <rect x="5" y="10" width="105" height="35" rx="8" fill="#1b2a4a"/>
-                <text x="57" y="32" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">✍️ Chèn chữ ký</text>
-                <path d="M115 27 L142 27" stroke="#d4a017" stroke-width="1.5" marker-end="url(#aY2)"/>
-                <circle cx="158" cy="27" r="10" fill="none" stroke="#e0d8cc" stroke-width="2"/>
-                <path d="M158 17 A10 10 0 0 1 168 27" stroke="#1b2a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <text x="158" y="47" text-anchor="middle" font-size="6" fill="#8a9bb5">Đang xử lý...</text>
-                <path d="M173 27 L198 27" stroke="#d4a017" stroke-width="1.5" marker-end="url(#aY2)"/>
-                <rect x="202" y="5" width="172" height="45" rx="8" fill="#eafaf1" stroke="#27ae60"/>
-                <text x="288" y="20" text-anchor="middle" font-size="8" font-weight="600" fill="#27ae60">✅ Thành công!</text>
-                <rect x="220" y="28" width="55" height="16" rx="5" fill="#27ae60"/>
-                <text x="247" y="39" text-anchor="middle" font-size="7" font-weight="600" fill="#fff">⬇ DOCX</text>
-                <rect x="280" y="28" width="50" height="16" rx="5" fill="#c0392b"/>
-                <text x="305" y="39" text-anchor="middle" font-size="7" font-weight="600" fill="#fff">⬇ PDF</text>
-            </svg></div>
-            <div class="gno">
-                <b>Cách thực hiện:</b><br><br>
-                <b>Bước 6.1:</b> Kiểm tra lại: đã chọn file ✓, đã chọn người ký ✓, vị trí đúng ✓<br><br>
-                <b>Bước 6.2:</b> Nhấn nút <b>"✍️ Chèn chữ ký"</b>. Chờ vài giây xử lý.<br><br>
-                <b>Bước 6.3:</b> Khi hiện <b>"✅ Thành công!"</b>:<br>
-                &nbsp;&nbsp;• Nhấn <b>"⬇ DOCX"</b> để tải file Word đã ký<br>
-                &nbsp;&nbsp;• Nhấn <b>"⬇ PDF"</b> (nếu đã bật) → chọn <b>"Save as PDF"</b><br><br>
-                <b>Bước 6.4:</b> Mở file tải về bằng Microsoft Word để kiểm tra.<br><br>
-                📁 File mới có tên: <b>signed_&lt;tên gốc&gt;.docx</b><br>
-                VD: <b>Bien_ban.docx</b> → <b>signed_Bien_ban.docx</b>
-            </div>
-            <div class="gti">🔒 <b>An toàn tuyệt đối:</b> File Word xử lý <b>100% trên máy của bạn</b>. File <b>không bao giờ</b> gửi lên internet. Chỉ thông tin đăng ký đơn vị mới đồng bộ lên Google Sheets.</div>
+        <div class="onb-actions">
+          <span></span>
+          <button class="btn btn-primary btn-lg" onclick="onbFinish()">🚀 Vào hệ thống →</button>
         </div>
-
-        <!-- CÂU HỎI THƯỜNG GẶP -->
-        <div class="gs" style="border-bottom:none">
-            <div class="gsh"><div class="gsn">?</div><div><div class="gst">Câu hỏi thường gặp</div></div></div>
-            <div class="gno" style="margin-top:0">
-                <b>❓ Dùng trên điện thoại được không?</b><br>
-                ✅ Có, nhưng máy tính thuận tiện hơn.<br><br>
-                <b>❓ File .doc cũ có được không?</b><br>
-                ❌ Cần chuyển sang .docx (mở Word → File → Save As → chọn .docx).<br><br>
-                <b>❓ Chữ ký bị lệch vị trí?</b><br>
-                Phần mềm dùng bảng vô viền (invisible table) để cố định vị trí theo NĐ30/2020. Kiểm tra lề trang (margin) trong file gốc.<br><br>
-                <b>❓ Con dấu bao nhiêu cm?</b><br>
-                ĐK 3,28cm theo quy định. Trùm 1/3 từ bên trái chữ ký.<br><br>
-                <b>❓ Thêm người ký mới?</b><br>
-                Tab "⚙️ Quản lý" → "Thêm người ký mới" → điền thông tin → nhấn "+ Thêm".<br><br>
-                <b>❓ Dữ liệu có mất khi đóng trình duyệt?</b><br>
-                Không (lưu localStorage). Chỉ mất nếu xoá dữ liệu duyệt web.<br><br>
-                <b>❓ Dùng máy khác?</b><br>
-                Copy file index.html sang → mở Chrome → đăng ký lại → upload lại chữ ký.<br><br>
-                <b>❓ Cần internet không?</b><br>
-                Cần lần đầu (tải thư viện). Sau đó trình duyệt cache lại, dùng offline được.
-            </div>
-        </div>
+      </div>
 
     </div>
-</div>
+  </div>
 </div>
 
-<!-- ===== MAIN HEADER ===== -->
-<header class="header" id="hdr" style="display:none">
-<div class="hi">
-    <div class="h-stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></div>
-    <div><h1>Chèn Chữ Ký vào File Word</h1><div class="org-n" id="hOrg"></div><div class="org-loc" id="hLoc"></div></div>
-    <div class="h-right">
-        <button class="bh" onclick="openG()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Hướng dẫn</button>
-        <button class="bh" onclick="openSt()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Cài đặt</button>
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN APPLICATION
+     ═══════════════════════════════════════════════════════════════ -->
+<header class="hdr" id="hdr" style="display:none">
+  <div class="hdr-inner">
+    <div class="hdr-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
     </div>
-</div>
+    <div class="hdr-title">
+      <h1>Chữ Ký Số Văn Bản</h1>
+      <div class="hdr-org" id="hdrOrg"></div>
+      <div class="hdr-loc" id="hdrLoc"></div>
+    </div>
+    <div class="hdr-stats">
+      <div class="hdr-stat" title="Tổng số lần ký đã thực hiện">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <b id="statSigns">0</b> lần ký
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" onclick="openGuide()" title="Hướng dẫn sử dụng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        Hướng dẫn
+      </button>
+      <button class="hdr-btn" onclick="openSettings()" title="Cài đặt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Cài đặt
+      </button>
+    </div>
+  </div>
 </header>
 
-<!-- ===== MAIN APP ===== -->
-<div class="container" id="app" style="display:none">
-<div class="tabs"><button class="tab active" onclick="swT('main')">✍️ Chèn chữ ký</button><button class="tab" onclick="swT('manage')">⚙️ Quản lý chữ ký</button></div>
+<main class="main" id="mainApp" style="display:none">
+  <div class="tabs">
+    <button class="tab active" data-tab="sign" onclick="switchTab('sign')">✍️ Ký văn bản</button>
+    <button class="tab" data-tab="manage" onclick="switchTab('manage')">⚙️ Quản lý ký</button>
+    <button class="tab" data-tab="history" onclick="switchTab('history')">📊 Lịch sử</button>
+  </div>
 
-<div class="tp active" id="tab-main">
-    <div class="card"><div class="ch"><div class="n">1</div><h2>Chọn file Word (.docx)</h2></div><div class="cb">
-        <div class="uz" id="uz"><input type="file" id="fi" accept=".docx">
-            <div class="ui" id="uic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg></div>
-            <div class="ut" id="utx"><b>Nhấn để chọn</b> hoặc kéo thả file</div>
-            <div class="uf" id="ufn"></div>
-            <div class="uh">Chỉ hỗ trợ .docx — Xử lý trên máy của bạn</div>
+  <!-- ═══════ TAB 1: SIGN ═══════ -->
+  <div class="tab-pane active" id="tab-sign">
+    <div class="sign-layout">
+      <!-- SIDEBAR -->
+      <aside class="side">
+        <div class="side-sec">
+          <div class="side-head"><div class="num">1</div><h3>Chọn người ký</h3></div>
+          <div class="signer-grid" id="signerGrid"></div>
         </div>
-    </div></div>
 
-    <div class="card"><div class="ch"><div class="n">2</div><h2>Chọn người ký</h2></div><div class="cb"><div class="sg" id="sGrid"></div></div></div>
-
-    <div class="card"><div class="ch"><div class="n">3</div><h2>Tuỳ chọn</h2></div><div class="cb">
-        <div class="or">
-            <div class="og"><label>Vị trí chữ ký</label><div class="pb"><button class="pp" data-pos="left" onclick="sP('left')">↙ Trái</button><button class="pp on" data-pos="right" onclick="sP('right')">↘ Phải</button></div></div>
-            <div class="og"><label>Tuỳ chọn thêm</label>
-                <div class="swr"><div class="sw" id="swS" onclick="tgS()"></div><span class="swl">Chèn con dấu (ĐK 3,28cm)</span></div>
-                <div class="swr"><div class="sw" id="swP" onclick="tgP()"></div><span class="swl">Xuất thêm file PDF</span></div>
+        <div class="side-sec">
+          <div class="side-head"><div class="num">2</div><h3>Vị trí & tuỳ chọn</h3></div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:10px; font-weight:600; color:var(--ink-m); text-transform:uppercase; letter-spacing:.4px;">Vị trí chữ ký</label>
+            <div class="pos-grid" style="margin-top:4px;">
+              <button class="pos-btn" data-pos="left" onclick="setPos('left')">↙ Trái</button>
+              <button class="pos-btn on" data-pos="right" onclick="setPos('right')">↘ Phải</button>
             </div>
+          </div>
+          <div class="tg" id="tgStamp" onclick="togStamp()">
+            <div class="tg-sw"></div><span class="tg-lbl">Chèn con dấu (ĐK 3,28cm)</span>
+          </div>
+          <div class="tg" id="tgPdf" onclick="togPdf()">
+            <div class="tg-sw"></div><span class="tg-lbl">Xuất thêm file PDF</span>
+          </div>
         </div>
-        <div class="ir">
-            <div class="ig"><label>Chức danh</label><input type="text" id="cTitle" class="ti" placeholder="HIỆU TRƯỞNG"></div>
-            <div class="ig"><label>Họ tên</label><input type="text" id="cName" class="ti" placeholder="Nguyễn Văn A"></div>
-        </div>
-    </div></div>
 
-    <div class="sa2"><button class="bs" id="btnS" onclick="signDoc()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Chèn chữ ký</button></div>
-
-    <div class="res" id="resB"><div class="ri">
-        <div class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
-        <div class="rin"><h3 id="rMsg"></h3><p id="rFn"></p></div>
-        <div class="dl-btns">
-            <a class="bd" id="dlW" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>DOCX</a>
-            <a class="bd pdf" id="dlP" href="#" download style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>PDF</a>
+        <div class="side-sec">
+          <div class="side-head"><div class="num">3</div><h3>Thông tin thêm</h3></div>
+          <div class="signer-inp">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Chức danh</label>
+              <input type="text" class="input" id="cTitle" placeholder="HIỆU TRƯỞNG">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Họ tên</label>
+              <input type="text" class="input" id="cName" placeholder="Nguyễn Văn A">
+            </div>
+          </div>
         </div>
-    </div></div>
-    <div class="err" id="errB"><div class="ei"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><span id="eMsg"></span></div></div>
+
+        <div class="side-action">
+          <button class="btn btn-primary btn-block btn-lg" id="btnSign" onclick="doSign()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            Ký & Tải về
+          </button>
+          <div style="font-size:10px; color:var(--ink-m); text-align:center; margin-top:6px;" id="btnHint">Chọn file và người ký để bắt đầu</div>
+        </div>
+      </aside>
+
+      <!-- WORKSPACE -->
+      <section class="work">
+        <div class="work-head">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+            <span id="workTitle">Văn bản cần ký</span>
+          </h2>
+          <div class="meta" id="workMeta"></div>
+        </div>
+        <div class="work-body" id="workBody">
+          <!-- Default state: dropzone -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".docx">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            </div>
+            <h3>Thả file Word vào đây</h3>
+            <p>hoặc <b>nhấn để chọn</b> — xem trước văn bản ngay trong trình duyệt</p>
+            <span class="format-badge">CHỈ HỖ TRỢ .DOCX</span>
+          </div>
+        </div>
+        <div class="preview-info" id="previewInfo" style="display:none"></div>
+        <div class="act-bar" id="actBar" style="display:none">
+          <div class="left">
+            <span class="status-badge ready" id="statusBadge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              <span id="statusTxt">Đã nạp file</span>
+            </span>
+          </div>
+          <div class="right">
+            <button class="btn btn-secondary btn-sm" onclick="changeFile()">🔄 Đổi file</button>
+            <a class="btn btn-success btn-sm" id="dlDocx" style="display:none" download>⬇ Tải DOCX</a>
+            <a class="btn btn-danger btn-sm" id="dlPdf" style="display:none" onclick="exportPDF(event)">⬇ Tải PDF</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ═══════ TAB 2: MANAGE ═══════ -->
+  <div class="tab-pane" id="tab-manage">
+    <div class="manage-grid">
+      <div class="card">
+        <div class="card-head"><div class="num-badge">✍</div><h3>Chữ ký người ký</h3></div>
+        <div class="card-body">
+          <p style="font-size:11px; color:var(--ink-m); margin-bottom:10px;">Upload ảnh PNG nền trong suốt cho từng người. Ảnh được lưu cục bộ.</p>
+          <div class="signer-list" id="signerList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="num-badge">🔴</div><h3>Con dấu đơn vị</h3></div>
+        <div class="card-body">
+          <div class="stamp-section">
+            <div class="stamp-box" id="stampPreview"><span class="placeholder">Chưa có</span></div>
+            <div style="flex:1;">
+              <div class="stamp-info">
+                <h4>Con dấu PNG</h4>
+                <p>ĐK 3,28cm khi in. Nền trong suốt. Trùm 1/3 trái chữ ký theo NĐ 30/2020.</p>
+              </div>
+              <div class="stamp-controls">
+                <input type="file" id="stampFile" accept=".png,image/png" style="font-size:11px;">
+                <button class="btn btn-primary btn-sm" onclick="upStamp()">Lưu</button>
+                <button class="btn btn-ghost btn-sm" onclick="rmStamp()" style="color:var(--seal);">✕ Xoá</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head"><div class="num-badge">+</div><h3>Thêm người ký mới</h3></div>
+      <div class="card-body">
+        <div class="add-form">
+          <div class="field" style="margin-bottom:0;"><label>Mã định danh</label><input type="text" class="input" id="nKey" placeholder="vd: truong_ban"></div>
+          <div class="field" style="margin-bottom:0;"><label>Chức danh ngắn</label><input type="text" class="input" id="nRole" placeholder="Trưởng ban"></div>
+          <div class="field" style="margin-bottom:0;"><label>Chức danh văn bản</label><input type="text" class="input" id="nTitle" placeholder="TRƯỞNG BAN"></div>
+          <div class="field" style="margin-bottom:0;"><label>Họ và tên</label><input type="text" class="input" id="nName" placeholder="Nguyễn Văn X"></div>
+          <div class="full" style="text-align:right;">
+            <button class="btn btn-primary btn-sm" onclick="addSigner()">+ Thêm người ký</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ TAB 3: HISTORY ═══════ -->
+  <div class="tab-pane" id="tab-history">
+    <div class="history-stats" id="historyStats"></div>
+    <div class="card">
+      <div class="card-head">
+        <div class="num-badge">📋</div>
+        <h3>Lịch sử ký số (50 gần nhất trên máy này)</h3>
+        <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--seal);" onclick="clearHistory()">🗑 Xoá lịch sử</button>
+      </div>
+      <div class="card-body" style="padding:14px;">
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="footer" id="footer" style="display:none">
+  Thiết kế: <b>Chung Trần</b> • Zalo: 0913 031 073 • Phiên bản 3.0
 </div>
 
-<div class="tp" id="tab-manage">
-    <div class="card"><div class="ch"><div class="n">⚙</div><h2>Quản lý ảnh chữ ký</h2></div><div class="cb">
-        <p style="font-size:10px;color:var(--ink-m);margin-bottom:8px">Upload ảnh PNG nền trong suốt.</p>
-        <div class="mg" id="mGrid"></div>
-        <div class="ss"><h4>🔴 Con dấu (PNG · ĐK 3,28cm khi in)</h4>
-            <div class="sp" id="stPrev" style="width:80px;height:80px;background:#fff;border:1px solid var(--bdr-l);border-radius:50%;margin-bottom:5px;display:flex;align-items:center;justify-content:center;overflow:hidden"><span class="ph">Chưa có</span></div>
-            <div class="fr"><input type="file" id="stF" accept=".png"><button class="bu" onclick="upStamp()">Lưu</button></div>
+<!-- ═══════════════════════════════════════════════════════════════
+     MODALS
+     ═══════════════════════════════════════════════════════════════ -->
+
+<!-- Settings modal -->
+<div class="modal-overlay" id="modalSettings" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⚙️ Cài đặt hệ thống</h2>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--pch-l); padding:12px 14px; border-radius:var(--r); margin-bottom:14px;">
+        <h3 style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">📋 Thông tin đơn vị</h3>
+        <div class="field"><label>Tên đơn vị</label><input type="text" class="input" id="sUnit"></div>
+        <div class="row2">
+          <div class="field"><label>Xã</label><input type="text" class="input" id="sDist"></div>
+          <div class="field"><label>Tỉnh</label><input type="text" class="input" id="sProv"></div>
         </div>
-    </div></div>
-    <div class="card"><div class="ch"><div class="n">+</div><h2>Thêm người ký mới</h2></div><div class="cb">
-        <div class="or"><div class="og"><label>Mã</label><input type="text" id="nK" class="ti" placeholder="truong_ban"></div><div class="og"><label>Chức danh</label><input type="text" id="nR" class="ti" placeholder="Trưởng ban"></div></div>
-        <div class="or" style="margin-top:6px"><div class="og"><label>Chức danh VB</label><input type="text" id="nT" class="ti" placeholder="TRƯỞNG BAN"></div><div class="og"><label>Họ tên</label><input type="text" id="nN" class="ti" placeholder="Nguyễn Văn X"></div></div>
-        <div style="margin-top:6px"><button class="bu" onclick="addS()" style="padding:5px 14px;font-size:10px">+ Thêm</button></div>
-    </div></div>
-</div>
+        <div class="row2">
+          <div class="field">
+            <label>Cấp học</label>
+            <select class="select" id="sLvl">
+              <option value="Mầm non">Mầm non</option>
+              <option value="Tiểu học">Tiểu học</option>
+              <option value="THCS">THCS</option>
+              <option value="THPT">THPT</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="field"><label>SĐT</label><input type="tel" class="input" id="sPhone"></div>
+        </div>
+        <div class="field"><label>Người đăng ký</label><input type="text" class="input" id="sContact"></div>
+        <div class="field"><label>Email</label><input type="email" class="input" id="sEmail"></div>
+      </div>
+
+      <div style="background:var(--pch-l); padding:12px 14px; border-radius:var(--r); margin-bottom:14px;">
+        <h3 style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">🔗 Đồng bộ Google Sheets</h3>
+        <p style="font-size:10px; color:var(--ink-m); margin-bottom:8px; line-height:1.5;">URL Web App của Google Apps Script. Xem hướng dẫn deploy trong file <b>gas_code.js</b>.</p>
+        <div class="field" style="margin-bottom:0;">
+          <label>GAS Web App URL</label>
+          <input type="url" class="input" id="sGasUrl" placeholder="https://script.google.com/macros/s/..../exec" style="font-size:11px;">
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="testGas()">🔌 Kiểm tra kết nối</button>
+          <span id="gasStatus" style="font-size:11px; display:flex; align-items:center;"></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu cài đặt</button>
+        <button class="btn btn-secondary" onclick="exportBackup()">📦 Xuất sao lưu</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">📥 Nhập sao lưu<input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)"></label>
+        <button class="btn btn-danger" style="margin-left:auto;" onclick="resetAll()">🗑 Xoá toàn bộ</button>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="ld" id="ldEl"><div class="lb"><div class="sp2"></div><p>Đang chèn chữ ký...</p></div></div>
-<div class="footer" id="ft" style="display:none">Thiết kế: Chung Trần — Zalo: 0913 031 073</div>
+<!-- Guide modal -->
+<div class="modal-overlay" id="modalGuide" onclick="if(event.target===this)closeGuide()">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>📖 Hướng dẫn sử dụng</h2>
+      <button class="modal-close" onclick="closeGuide()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-section">
+        <div class="guide-head"><div class="guide-num">★</div><div><div class="guide-title">Quy trình tổng quát</div><div class="guide-desc">3 bước đơn giản: <b>Chuẩn bị chữ ký/dấu</b> → <b>Thả file Word</b> → <b>Ký & Tải về</b>.</div></div></div>
+        <div class="guide-tip">
+          ✅ <b>Ưu điểm:</b><br>
+          • Chạy trên trình duyệt — không cài đặt<br>
+          • File Word xử lý 100% trên máy của bạn<br>
+          • Xem trước văn bản trước khi ký<br>
+          • Con dấu 3,28cm đúng NĐ 30/2020<br>
+          • Xuất PDF giữ nguyên chữ ký và con dấu<br>
+          • Đồng bộ Google Sheets (tuỳ chọn)
+        </div>
+      </div>
 
+      <div class="guide-section">
+        <div class="guide-head"><div class="guide-num">1</div><div><div class="guide-title">Chuẩn bị ảnh chữ ký & con dấu</div><div class="guide-desc">Trong tab <b>"⚙️ Quản lý ký"</b>, upload ảnh PNG nền trong suốt.</div></div></div>
+        <div class="guide-note">
+          <b>Cách tạo ảnh PNG nền trong suốt:</b><br>
+          1. Ký/đóng dấu lên giấy trắng bằng mực đen, chụp ảnh rõ nét<br>
+          2. Vào <b>remove.bg</b> (miễn phí) → upload → tải về PNG<br>
+          3. Hoặc dùng app <b>PhotoRoom</b> trên điện thoại<br><br>
+          <b>📐 Kích thước khuyến nghị:</b><br>
+          • Chữ ký: 400 × 200 px<br>
+          • Con dấu: 350 × 350 px (~3,28cm khi in)
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-head"><div class="guide-num">2</div><div><div class="guide-title">Ký văn bản</div><div class="guide-desc">Ở tab <b>"✍️ Ký văn bản"</b>:</div></div></div>
+        <div class="guide-note">
+          1. <b>Thả file .docx</b> vào khung bên phải (hoặc nhấn để chọn)<br>
+          2. Xem trước văn bản ngay trong trình duyệt<br>
+          3. Ở sidebar bên trái: <b>chọn người ký</b> (card bên trái)<br>
+          4. Chọn <b>vị trí</b> (Trái/Phải) và bật/tắt <b>con dấu</b>, <b>xuất PDF</b><br>
+          5. Nhấn <b>"Ký & Tải về"</b> → xem trước văn bản đã ký → tải DOCX/PDF<br>
+          6. File có tên: <b>signed_&lt;tên gốc&gt;.docx</b>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-head"><div class="guide-num">3</div><div><div class="guide-title">Đồng bộ Google Sheets (tuỳ chọn)</div><div class="guide-desc">Để quản lý tập trung nhiều đơn vị / nhật ký ký số.</div></div></div>
+        <div class="guide-note">
+          <b>Deploy Google Apps Script:</b><br>
+          1. Tạo Google Sheet mới → Mở rộng → Apps Script<br>
+          2. Dán toàn bộ nội dung file <b>gas_code.js</b><br>
+          3. Chạy hàm <b>cauHinh()</b> 1 lần<br>
+          4. Triển khai → Triển khai mới → Web App<br>
+          &nbsp;&nbsp;&nbsp;• Thực thi: <b>Tôi</b><br>
+          &nbsp;&nbsp;&nbsp;• Quyền: <b>Tất cả mọi người</b><br>
+          5. Sao chép URL → ⚙️ Cài đặt → dán vào <b>GAS Web App URL</b>
+        </div>
+      </div>
+
+      <div class="guide-section" style="border:none; margin:0; padding:0;">
+        <div class="guide-head"><div class="guide-num">?</div><div><div class="guide-title">Câu hỏi thường gặp</div></div></div>
+        <div class="guide-note">
+          <b>❓ File .doc cũ?</b><br>Mở Word → File → Save As → Chọn <b>.docx</b>.<br><br>
+          <b>❓ Dữ liệu có mất khi đóng trình duyệt?</b><br>Không. Được lưu trong <b>localStorage</b> của trình duyệt. Dùng <b>📦 Xuất sao lưu</b> để dự phòng.<br><br>
+          <b>❓ Ký trên nhiều máy tính?</b><br>Dùng <b>📦 Xuất sao lưu</b> trên máy 1 → <b>📥 Nhập sao lưu</b> trên máy 2.<br><br>
+          <b>❓ Con dấu bị lệch?</b><br>Điều chỉnh kích thước ảnh PNG 350×350px nền trong suốt.<br><br>
+          <b>❓ Xuất PDF mất chữ ký?</b><br>Phiên bản 3.0 đã sửa. Chữ ký và con dấu giữ nguyên trong PDF.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading" id="loading">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loadingTxt">Đang xử lý...</p>
+    <div class="sub" id="loadingSub"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     APPLICATION JAVASCRIPT
+     ═══════════════════════════════════════════════════════════════ -->
 <script>
-// ===== GAS CODE =====
-const GAS_CODE=`// ====== DaTa_ChuKy_HSS ======
-// Chạy hàm cauHinh() 1 lần trước khi triển khai
+'use strict';
 
-function cauHinh() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var s1 = ss.getSheetByName("DonVi");
-  if (!s1) s1 = ss.insertSheet("DonVi"); else s1.clear();
-  s1.appendRow(["Mã đơn vị","Tên đơn vị","Xã/Phường","Tỉnh/TP","Cấp học","Người ĐK","SĐT","Email","Ngày ĐK","Lần cuối"]);
-  s1.getRange("1:1").setFontWeight("bold").setBackground("#1b2a4a").setFontColor("white").setHorizontalAlignment("center");
-  s1.setFrozenRows(1);s1.setColumnWidth(1,140);s1.setColumnWidth(2,280);s1.setColumnWidth(3,150);s1.setColumnWidth(4,150);
-  var s2 = ss.getSheetByName("NguoiKy");
-  if (!s2) s2 = ss.insertSheet("NguoiKy"); else s2.clear();
-  s2.appendRow(["Mã đơn vị","Tên đơn vị","Mã người ký","Chức danh","Chức danh VB","Họ tên","Có CK","Có dấu","Cập nhật"]);
-  s2.getRange("1:1").setFontWeight("bold").setBackground("#3d5a80").setFontColor("white").setHorizontalAlignment("center");
-  s2.setFrozenRows(1);
-  var s3 = ss.getSheetByName("NhatKy");
-  if (!s3) s3 = ss.insertSheet("NhatKy"); else s3.clear();
-  s3.appendRow(["Thời gian","Mã đơn vị","Tên đơn vị","Người ký","Chức danh","File gốc","Vị trí","Con dấu","PDF"]);
-  s3.getRange("1:1").setFontWeight("bold").setBackground("#d4a017").setFontColor("white").setHorizontalAlignment("center");
-  s3.setFrozenRows(1);
-  ["Sheet1","Trang tính1"].forEach(function(n){var d=ss.getSheetByName(n);if(d&&ss.getSheets().length>1)try{ss.deleteSheet(d)}catch(e){}});
-  ss.rename("DaTa_ChuKy_HSS");
-  SpreadsheetApp.getUi().alert("✅ Đã tạo 3 sheet: DonVi, NguoiKy, NhatKy\\nBước tiếp: Triển khai → Web App");
+// ═══════════════════════════════════════════════════════════════
+//   0. CONSTANTS & DEFAULTS
+// ═══════════════════════════════════════════════════════════════
+const STORAGE = {
+  ORG:      'csv3_org',
+  SIGNERS:  'csv3_signers',
+  SIGS:     'csv3_sigs',
+  STAMP:    'csv3_stamp',
+  GAS_URL:  'csv3_gasurl',
+  HISTORY:  'csv3_history',
+  STATS:    'csv3_stats'
+};
+
+const DEFAULT_SIGNERS = {
+  hieu_truong:     { role:'Hiệu trưởng',      title:'HIỆU TRƯỞNG',             name:'Nguyễn Văn A' },
+  pho_hieu_truong: { role:'Phó Hiệu trưởng',  title:'PHÓ HIỆU TRƯỞNG',         name:'Trần Thị B' },
+  to_truong_cm:    { role:'Tổ trưởng CM',     title:'TỔ TRƯỞNG CHUYÊN MÔN',    name:'Lê Văn C' },
+  thu_ky:          { role:'Thư ký HĐ',        title:'THƯ KÝ HỘI ĐỒNG',         name:'Phạm Thị D' },
+  ke_toan:         { role:'Kế toán',          title:'KẾ TOÁN',                 name:'Hoàng Văn E' }
+};
+
+const MAX_HISTORY = 50;
+
+// ═══════════════════════════════════════════════════════════════
+//   1. APP STATE
+// ═══════════════════════════════════════════════════════════════
+const state = {
+  org: null,
+  signers: { ...DEFAULT_SIGNERS },
+  sigs: {},
+  stamp: null,
+  gasUrl: '',
+  history: [],
+  stats: { totalSigns: 0 },
+
+  // Runtime
+  selFile: null,
+  selSigner: null,
+  pos: 'right',
+  withStamp: false,
+  exportPdf: false,
+  signedBlob: null,
+  signedFileName: null,
+  currentTab: 'sign',
+  onbStep: 1
+};
+
+// ═══════════════════════════════════════════════════════════════
+//   2. STORAGE (load / save / migrate from v2)
+// ═══════════════════════════════════════════════════════════════
+function loadState() {
+  try {
+    // Migrate from v2 if present
+    const oldOrg = localStorage.getItem('ck2_o');
+    if (oldOrg && !localStorage.getItem(STORAGE.ORG)) {
+      localStorage.setItem(STORAGE.ORG, oldOrg);
+      const oldS = localStorage.getItem('ck2_s');
+      const oldG = localStorage.getItem('ck2_g');
+      const oldT = localStorage.getItem('ck2_t');
+      if (oldS) localStorage.setItem(STORAGE.SIGNERS, oldS);
+      if (oldG) localStorage.setItem(STORAGE.SIGS, oldG);
+      if (oldT) localStorage.setItem(STORAGE.STAMP, oldT);
+      toast('Đã chuyển dữ liệu từ phiên bản cũ sang v3', 'info');
+    }
+
+    const o = localStorage.getItem(STORAGE.ORG);
+    state.org = o ? JSON.parse(o) : null;
+
+    const s = localStorage.getItem(STORAGE.SIGNERS);
+    state.signers = s ? JSON.parse(s) : { ...DEFAULT_SIGNERS };
+
+    const g = localStorage.getItem(STORAGE.SIGS);
+    state.sigs = g ? JSON.parse(g) : {};
+
+    state.stamp = localStorage.getItem(STORAGE.STAMP) || null;
+    state.gasUrl = localStorage.getItem(STORAGE.GAS_URL) || '';
+
+    const h = localStorage.getItem(STORAGE.HISTORY);
+    state.history = h ? JSON.parse(h) : [];
+
+    const st = localStorage.getItem(STORAGE.STATS);
+    state.stats = st ? JSON.parse(st) : { totalSigns:0 };
+  } catch (e) {
+    console.warn('Load state error:', e);
+  }
 }
 
-function taoMa(name){return name.replace(/^Trường\\s+/i,"").replace(/Tiểu học/i,"TH").replace(/Mầm non/i,"MN").replace(/THCS/i,"THCS").replace(/THPT/i,"THPT").trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^a-zA-Z0-9\\s]/g,"").replace(/\\s+/g,"-").toUpperCase()||("DV-"+Date.now())}
-
-function doPost(e){try{var d=JSON.parse(e.postData.contents);var a=d.action||"register";var ss=SpreadsheetApp.getActiveSpreadsheet();var r;var now=Utilities.formatDate(new Date(),"Asia/Ho_Chi_Minh","dd/MM/yyyy HH:mm:ss");
-if(a==="register"){var sh=ss.getSheetByName("DonVi");var id=d.unitId||taoMa(d.unit||"");var data=sh.getDataRange().getValues();var found=0;for(var i=1;i<data.length;i++)if(data[i][0]===id){found=i+1;break}
-if(found){sh.getRange(found,10).setValue(now);r={success:true,unitId:id,msg:"Đã cập nhật"}}else{sh.appendRow([id,d.unit||"",d.district||"",d.province||"",d.level||"",d.contact||"",d.phone||"",d.email||"",now,now]);r={success:true,unitId:id,msg:"Đăng ký OK"}}}
-else if(a==="saveSigners"){var sh=ss.getSheetByName("NguoiKy");var id=d.unitId;var data=sh.getDataRange().getValues();for(var i=data.length-1;i>0;i--)if(data[i][0]===id)sh.deleteRow(i+1);var sg=d.signers||{};var st=d.sigStatus||{};for(var k in sg){var s=sg[k];sh.appendRow([id,d.unitName||"",k,s.role||"",s.title||"",s.name||"",st[k]?"✅ Có":"❌ Chưa",d.hasStamp?"✅ Có":"❌ Chưa",now])}r={success:true}}
-else if(a==="logUsage"){var sh=ss.getSheetByName("NhatKy");sh.appendRow([now,d.unitId||"",d.unitName||"",d.signerName||"",d.signerTitle||"",d.fileName||"",d.position==="left"?"Trái":"Phải",d.hasStamp?"Có":"Không",d.exportPdf?"Có":"Không"]);r={success:true}}
-else r={error:"Unknown action"};
-return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON)}catch(err){return ContentService.createTextOutput(JSON.stringify({error:err.toString()})).setMimeType(ContentService.MimeType.JSON)}}
-
-function doGet(e){return ContentService.createTextOutput(JSON.stringify({status:"OK",sheet:"DaTa_ChuKy_HSS",version:"2.0"})).setMimeType(ContentService.MimeType.JSON)}`;
-
-// ===== STATE =====
-const DS={hieu_truong:{role:"Hiệu trưởng",title:"HIỆU TRƯỞNG",name:"Nguyễn Văn A"},pho_hieu_truong:{role:"Phó Hiệu trưởng",title:"PHÓ HIỆU TRƯỞNG",name:"Trần Thị B"},to_truong_cm:{role:"Tổ trưởng CM",title:"TỔ TRƯỞNG CHUYÊN MÔN",name:"Lê Văn C"},thu_ky:{role:"Thư ký HĐ",title:"THƯ KÝ HỘI ĐỒNG",name:"Phạm Thị D"},ke_toan:{role:"Kế toán",title:"KẾ TOÁN",name:"Hoàng Văn E"}};
-let org=null,signers={},sigs={},stamp=null,selFile=null,selSigner=null,pos='right',addStampF=false,exportPdf=false,signedBlob=null;
-
-function sv(){try{localStorage.setItem('ck2_o',JSON.stringify(org));localStorage.setItem('ck2_s',JSON.stringify(signers));localStorage.setItem('ck2_g',JSON.stringify(sigs));stamp?localStorage.setItem('ck2_t',stamp):localStorage.removeItem('ck2_t')}catch(e){}}
-function ld(){try{const o=localStorage.getItem('ck2_o');org=o?JSON.parse(o):null;const s=localStorage.getItem('ck2_s');signers=s?JSON.parse(s):{...DS};const g=localStorage.getItem('ck2_g');sigs=g?JSON.parse(g):{};stamp=localStorage.getItem('ck2_t')||null}catch(e){org=null;signers={...DS};sigs={};stamp=null}}
-
-document.addEventListener('DOMContentLoaded',()=>{ld();if(!org)document.getElementById('regOv').classList.add('show');else showApp();setupDD()});
-
-function showApp(){document.getElementById('regOv').classList.remove('show');document.getElementById('hdr').style.display='';document.getElementById('app').style.display='';document.getElementById('ft').style.display='';if(org){document.getElementById('hOrg').textContent=org.unit.toUpperCase();document.getElementById('hLoc').textContent=(org.district?'Xã '+org.district:'')+(org.district&&org.province?', ':'')+(org.province?'Tỉnh '+org.province:'')}renderS();renderM()}
-
-// ===== REGISTRATION =====
-async function submitReg(){const u=$('rUnit').value.trim(),d=$('rDist').value.trim(),p=$('rProv').value.trim(),l=$('rLvl').value,ph=$('rPhone').value.trim(),c=$('rContact').value.trim(),e=$('rEmail').value.trim();
-if(!u||!d||!p||!l||!ph||!c){alert('Điền đầy đủ các trường *');return}
-org={unit:u,district:d,province:p,level:l,phone:ph,contact:c,email:e,regDate:new Date().toISOString()};
-org.unitId=taoMaDV(u);sv();await syncGAS('register',org);showApp()}
-
-function taoMaDV(n){return n.replace(/^Trường\s+/i,'').replace(/Tiểu học/i,'TH').replace(/Mầm non/i,'MN').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^a-zA-Z0-9\s]/g,'').replace(/\s+/g,'-').toUpperCase()||('DV-'+Date.now())}
-
-const GAS_URL='https://script.google.com/macros/s/AKfycbz2PeOIBiWrZx4H6JwyyisrZccmTWzyH6KGhvtuPr7JwiernQUQ9zwXwqoOOjE-A6u2/exec';
-async function syncGAS(action,data){try{await fetch(GAS_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({action,...data})})}catch(e){console.warn('GAS:',e)}}
-
-// ===== SETTINGS =====
-function openSt(){if(!org)return;$('sUnit').value=org.unit||'';$('sDist').value=org.district||'';$('sProv').value=org.province||'';$('sLvl').value=org.level||'';$('sPhone').value=org.phone||'';$('sContact').value=org.contact||'';document.getElementById('stOv').classList.add('show')}
-function closeSt(){document.getElementById('stOv').classList.remove('show')}
-function saveSt(){org.unit=$('sUnit').value.trim();org.district=$('sDist').value.trim();org.province=$('sProv').value.trim();org.level=$('sLvl').value;org.phone=$('sPhone').value.trim();org.contact=$('sContact').value.trim();org.unitId=taoMaDV(org.unit);sv();document.getElementById('hOrg').textContent=org.unit.toUpperCase();document.getElementById('hLoc').textContent=(org.district?'Xã '+org.district:'')+(org.district&&org.province?', ':'')+(org.province?'Tỉnh '+org.province:'');closeSt();syncGAS('register',org);alert('Đã lưu!')}
-function resetAll(){if(!confirm('Xoá toàn bộ dữ liệu?\nẢnh chữ ký, thông tin đơn vị sẽ bị mất.'))return;localStorage.removeItem('ck2_o');localStorage.removeItem('ck2_s');localStorage.removeItem('ck2_g');localStorage.removeItem('ck2_t');location.reload()}
-function openG(){document.getElementById('guideOv').classList.add('show')}
-function closeG(){document.getElementById('guideOv').classList.remove('show')}
-function copyGAS(){navigator.clipboard.writeText(GAS_CODE).then(()=>{$('gasCp').style.display='inline';setTimeout(()=>$('gasCp').style.display='none',3000)}).catch(()=>{const t=document.createElement('textarea');t.value=GAS_CODE;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);$('gasCp').style.display='inline';setTimeout(()=>$('gasCp').style.display='none',3000)})}
-
-// ===== TABS =====
-function swT(id){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&id==='main')||(i===1&&id==='manage')));document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');if(id==='manage')renderM()}
-
-// ===== RENDER =====
-function renderS(){const g=$('sGrid');g.innerHTML='';for(const[k,s]of Object.entries(signers)){const ini=s.name.split(' ').map(w=>w[0]).join('').slice(-2);const has=!!sigs[k];g.innerHTML+=`<div class="sc${selSigner===k?' sel':''}" data-key="${k}" onclick="pick('${k}')"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div><div class="sa">${ini}</div><div class="sr">${s.role}</div><div class="sn">${s.name}</div><div class="sb ${has?'y':'no'}">${has?'✓ Có':'✗ Chưa'}</div></div>`}}
-
-function renderM(){const g=$('mGrid');g.innerHTML='';for(const[k,s]of Object.entries(signers)){const has=!!sigs[k];g.innerHTML+=`<div class="mc"><h4>${s.role} — ${s.name}${!DS[k]?`<span onclick="rmS('${k}')" style="cursor:pointer;color:var(--seal);float:right" title="Xoá">✕</span>`:''}</h4><div class="sp">${has?`<img src="${sigs[k]}">`:'<span class="ph">Chưa có</span>'}</div><div class="fr"><input type="file" id="f_${k}" accept=".png"><button class="bu" onclick="upSig('${k}')">Lưu</button></div></div>`}
-const sp=$('stPrev');if(sp)sp.innerHTML=stamp?`<img src="${stamp}" style="max-width:100%;max-height:100%;object-fit:contain">`:'<span class="ph">Chưa có</span>'}
-
-function rdB(inp,cb){if(!inp.files.length)return;const f=inp.files[0];if(!f.name.toLowerCase().endsWith('.png'))return showE('Chỉ hỗ trợ PNG');const r=new FileReader();r.onload=e=>cb(e.target.result);r.readAsDataURL(f)}
-function upSig(k){const i=$('f_'+k);if(!i||!i.files.length)return showE('Chưa chọn ảnh');rdB(i,d=>{sigs[k]=d;sv();renderM();renderS();syncSigners();alert('Đã lưu chữ ký '+signers[k].role)})}
-function upStamp(){const i=$('stF');if(!i||!i.files.length)return showE('Chưa chọn');rdB(i,d=>{stamp=d;sv();renderM();syncSigners();alert('Đã lưu con dấu!')})}
-function syncSigners(){const st={};for(const k in sigs)st[k]=true;syncGAS('saveSigners',{unitId:org.unitId,unitName:org.unit,signers,sigStatus:st,hasStamp:!!stamp})}
-function addS(){const k=$('nK').value.trim().replace(/\s+/g,'_'),r=$('nR').value.trim(),t=$('nT').value.trim(),n=$('nN').value.trim();if(!k||!r||!t||!n)return showE('Điền đầy đủ');if(signers[k])return showE('Mã đã tồn tại');signers[k]={role:r,title:t,name:n};sv();renderS();renderM();['nK','nR','nT','nN'].forEach(id=>$(id).value='');alert('Đã thêm: '+r)}
-function rmS(k){if(!confirm('Xoá "'+signers[k].role+'"?'))return;delete signers[k];delete sigs[k];if(selSigner===k)selSigner=null;sv();renderS();renderM();upB()}
-
-// ===== DRAG DROP =====
-function setupDD(){const z=$('uz');if(!z)return;['dragenter','dragover'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.add('dg')}));['dragleave','drop'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.remove('dg')}));z.addEventListener('drop',ev=>{if(ev.dataTransfer.files.length)hF(ev.dataTransfer.files[0])});$('fi').addEventListener('change',ev=>{if(ev.target.files.length)hF(ev.target.files[0])})}
-function hF(f){if(!f.name.toLowerCase().endsWith('.docx'))return showE('Chỉ hỗ trợ .docx');selFile=f;$('uz').classList.add('hf');$('utx').style.display='none';$('ufn').style.display='block';$('ufn').textContent='📄 '+f.name;$('uic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>';upB();hideR()}
-
-function pick(k){selSigner=k;document.querySelectorAll('.sc').forEach(c=>c.classList.remove('sel'));document.querySelector(`.sc[data-key="${k}"]`).classList.add('sel');$('cTitle').value=signers[k].title;$('cName').value=signers[k].name;upB();hideR()}
-function sP(p){pos=p;document.querySelectorAll('.pp').forEach(b=>b.classList.toggle('on',b.dataset.pos===p))}
-function tgS(){addStampF=!addStampF;$('swS').classList.toggle('on',addStampF)}
-function tgP(){exportPdf=!exportPdf;$('swP').classList.toggle('on',exportPdf)}
-function upB(){$('btnS').disabled=!(selFile&&selSigner)}
-
-// ===== SIGN DOCUMENT (NĐ30/2020 TABLE LAYOUT) =====
-async function signDoc(){
-if(!selFile||!selSigner)return;
-const title=$('cTitle').value.trim()||signers[selSigner].title;
-const fn=$('cName').value.trim()||signers[selSigner].name;
-const sigB=sigs[selSigner]||null;
-const stB=addStampF?stamp:null;
-
-showL(true);hideR();
-try{
-const ab=await selFile.arrayBuffer();
-const zip=await JSZip.loadAsync(ab);
-
-// Content types
-let ct=await zip.file('[Content_Types].xml').async('string');
-if(!ct.includes('Extension="png"')){ct=ct.replace('</Types>','<Default Extension="png" ContentType="image/png"/></Types>');zip.file('[Content_Types].xml',ct)}
-
-// Relationships
-let rl=await zip.file('word/_rels/document.xml.rels').async('string');
-let mx=0;(rl.match(/Id="rId(\d+)"/g)||[]).forEach(m=>{const n=parseInt(m.match(/\d+/)[0]);if(n>mx)mx=n});
-
-let sR=null;
-if(sigB){zip.file('word/media/signature.png',b2b(sigB));sR='rId'+(++mx);rl=rl.replace('</Relationships>',`<Relationship Id="${sR}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/signature.png"/></Relationships>`)}
-
-let tR=null;
-if(stB){zip.file('word/media/stamp.png',b2b(stB));tR='rId'+(++mx);rl=rl.replace('</Relationships>',`<Relationship Id="${tR}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/stamp.png"/></Relationships>`)}
-
-zip.file('word/_rels/document.xml.rels',rl);
-
-// ===== Build signature block (Table per NĐ30/2020) =====
-const jc=pos==='left'?'left':'right';
-const isRight=pos==='right';
-
-// Stamp: ĐK 3.28cm = 32.8mm = 1180800 EMU
-const STAMP_CX=1180800,STAMP_CY=1180800;
-// Signature: ~4cm x 1.8cm
-const SIG_CX=1440000,SIG_CY=648000;
-
-// Table dimensions (A4: 210mm, left margin ~30mm, right margin ~20mm → content ~160mm = 9072 DXA)
-const TBL_W=9072;
-const COL_L=isRight?5102:3970; // left column
-const COL_R=isRight?3970:5102; // right column (signature side)
-
-const NB='<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>';
-
-let sigCell='';
-// Title
-sigCell+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr><w:t>${eX(title)}</w:t></w:r></w:p>`;
-
-// Signature image (inline, centered)
-if(sR){
-    sigCell+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${SIG_CX}" cy="${SIG_CY}"/><wp:docPr id="${rid()}" name="ChuKy"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="sig.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${sR}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${SIG_CX}" cy="${SIG_CY}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
-} else {
-    // "(Đã ký)" placeholder with spacing
-    sigCell+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="200" w:after="200"/></w:pPr><w:r><w:rPr><w:i/><w:sz w:val="24"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr><w:t>(Đã ký)</w:t></w:r></w:p>`;
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE.ORG, JSON.stringify(state.org));
+    localStorage.setItem(STORAGE.SIGNERS, JSON.stringify(state.signers));
+    localStorage.setItem(STORAGE.SIGS, JSON.stringify(state.sigs));
+    if (state.stamp) localStorage.setItem(STORAGE.STAMP, state.stamp);
+    else localStorage.removeItem(STORAGE.STAMP);
+    localStorage.setItem(STORAGE.GAS_URL, state.gasUrl || '');
+    localStorage.setItem(STORAGE.HISTORY, JSON.stringify(state.history));
+    localStorage.setItem(STORAGE.STATS, JSON.stringify(state.stats));
+  } catch (e) {
+    toast('Lỗi lưu dữ liệu: ' + e.message + ' (có thể do vượt quota localStorage)', 'err');
+  }
 }
 
-// Stamp (anchor, overlapping 1/3 from left of signature)
-if(tR){
-    // Anchor: position relative to column, overlap upward into signature area
-    // posH: ~5mm from left of cell = 180000 EMU (stamp center ~ 21.4mm = left edge + radius)
-    // posV: overlap up ~20mm = -720000 EMU relative to paragraph
-    const stPosH=0; // left edge of cell
-    const stPosV=-500000; // overlap upward
-    sigCell+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${stPosH}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${stPosV}</wp:posOffset></wp:positionV><wp:extent cx="${STAMP_CX}" cy="${STAMP_CY}"/><wp:wrapNone/><wp:docPr id="${rid()}" name="ConDau"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="stamp.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${tR}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${STAMP_CX}" cy="${STAMP_CY}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>`;
+// ═══════════════════════════════════════════════════════════════
+//   3. GAS SYNC (no-cors, best-effort)
+// ═══════════════════════════════════════════════════════════════
+async function syncGas(action, data) {
+  if (!state.gasUrl) return;
+  try {
+    await fetch(state.gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify({ action, ...data })
+    });
+  } catch (e) {
+    console.warn('GAS sync error:', e);
+  }
 }
 
-// Full name
-sigCell+=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr><w:t>${eX(fn)}</w:t></w:r></w:p>`;
+async function pingGas(url) {
+  try {
+    const res = await fetch(url, { method:'GET', mode:'cors' });
+    if (!res.ok) return { ok:false, msg:'HTTP ' + res.status };
+    const json = await res.json();
+    return { ok:true, version: json.version || '?' };
+  } catch (e) {
+    return { ok:false, msg: e.message };
+  }
+}
 
-// Empty cell (opposite side)
-const emptyCell='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
+// ═══════════════════════════════════════════════════════════════
+//   4. VALIDATION HELPERS
+// ═══════════════════════════════════════════════════════════════
+const RX_PHONE = /^(0|\+84)[0-9\s\-\.]{8,15}$/;
+const RX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Build table XML
-const leftCell=isRight?emptyCell:sigCell;
-const rightCell=isRight?sigCell:emptyCell;
+function validatePhone(v) { return !v || RX_PHONE.test(v.trim()); }
+function validateEmail(v) { return !v || RX_EMAIL.test(v.trim()); }
 
-let blk=`<w:p><w:pPr><w:spacing w:before="120" w:after="0"/></w:pPr></w:p>`;
-blk+=`<w:tbl><w:tblPr><w:tblW w:w="${TBL_W}" w:type="dxa"/><w:tblBorders>${NB}<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders><w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0"/></w:tblPr>`;
-blk+=`<w:tblGrid><w:gridCol w:w="${COL_L}"/><w:gridCol w:w="${COL_R}"/></w:tblGrid>`;
-blk+=`<w:tr><w:tc><w:tcPr><w:tcW w:w="${COL_L}" w:type="dxa"/><w:tcBorders>${NB}</w:tcBorders></w:tcPr>${leftCell}</w:tc>`;
-blk+=`<w:tc><w:tcPr><w:tcW w:w="${COL_R}" w:type="dxa"/><w:tcBorders>${NB}</w:tcBorders></w:tcPr>${rightCell}</w:tc></w:tr></w:tbl>`;
+function genUnitId(name, province) {
+  const cleanName = (name || '')
+    .replace(/^Trường\s+/i, '')
+    .replace(/Tiểu học/i, 'TH')
+    .replace(/Mầm non/i, 'MN')
+    .trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .replace(/\s+/g, '-')
+    .toUpperCase();
+  const cleanProv = (province || '')
+    .trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .substring(0, 3)
+    .toUpperCase();
+  if (!cleanName) return 'DV-' + Date.now();
+  return cleanProv ? cleanName + '.' + cleanProv : cleanName;
+}
 
-// Insert before </w:body>
-let dx=await zip.file('word/document.xml').async('string');
-dx=dx.replace('</w:body>',blk+'</w:body>');
-zip.file('word/document.xml',dx);
+// ═══════════════════════════════════════════════════════════════
+//   5. UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
 
-// Generate
-signedBlob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-const oN=`signed_${selFile.name.replace(/\.docx$/i,'')}.docx`;
-const url=URL.createObjectURL(signedBlob);
-$('dlW').href=url;$('dlW').download=oN;
+function toast(msg, type='ok', ms=3500) {
+  const wrap = $('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast t-' + type;
+  const icons = {
+    ok:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+    err:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 2 10 18H2z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+  };
+  el.innerHTML = (icons[type] || icons.ok) + '<span>' + msg + '</span>';
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add('fade-out'); setTimeout(() => el.remove(), 300); }, ms);
+}
 
-// PDF button
-if(exportPdf){$('dlP').style.display='inline-flex';$('dlP').onclick=()=>genPDF(oN)}else{$('dlP').style.display='none'}
+function showLoading(show, txt='Đang xử lý...', sub='') {
+  $('loading').classList.toggle('show', show);
+  $('loadingTxt').textContent = txt;
+  $('loadingSub').textContent = sub;
+}
 
-$('rMsg').textContent=`Đã chèn chữ ký ${signers[selSigner].role} thành công!`;
-$('rFn').textContent='File: '+oN;
-$('resB').classList.add('show');$('errB').classList.remove('show');
+function readFileAsDataURL(file) {
+  return new Promise((ok, err) => {
+    const r = new FileReader();
+    r.onload = e => ok(e.target.result);
+    r.onerror = e => err(e);
+    r.readAsDataURL(file);
+  });
+}
 
-// Log usage
-syncGAS('logUsage',{unitId:org.unitId,unitName:org.unit,signerName:fn,signerTitle:title,fileName:selFile.name,position:pos,hasStamp:addStampF,exportPdf});
+// Load + optionally downscale a PNG to prevent localStorage quota overflow.
+// Scans of stamps/signatures are often 5–20 MB → base64 doubles that → localStorage (~5 MB) rejects.
+// Anything above maxDim is resized via canvas, preserving transparency (PNG with alpha).
+async function loadPngSafe(file, maxDim = 800) {
+  if (!file.name.toLowerCase().endsWith('.png')) throw new Error('Chỉ hỗ trợ PNG');
+  if (file.size > 30 * 1024 * 1024) throw new Error('File > 30 MB, quá lớn');
 
-}catch(e){console.error(e);showE('Lỗi: '+e.message)}finally{showL(false)}}
+  const originalURL = await readFileAsDataURL(file);
 
-// ===== PDF EXPORT (mammoth.js) =====
-async function genPDF(docxName){
-if(!signedBlob){showE('Chưa có file đã ký');return}
-showL(true);
-try{
-    const ab=await signedBlob.arrayBuffer();
-    const result=await mammoth.convertToHtml({arrayBuffer:ab});
-    const html=result.value;
+  // Load into <img> to get intrinsic dimensions
+  const img = await new Promise((ok, err) => {
+    const im = new Image();
+    im.onload  = () => ok(im);
+    im.onerror = () => err(new Error('Ảnh không hợp lệ hoặc hỏng'));
+    im.src = originalURL;
+  });
 
-    const pdfName=docxName.replace(/\.docx$/i,'.pdf');
-    const win=window.open('','_blank');
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${pdfName}</title><style>
-@page{size:A4;margin:20mm 20mm 20mm 30mm}
-body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.5;color:#000;max-width:160mm;margin:0 auto;padding:20px}
-table{border-collapse:collapse;width:100%}
-td,th{padding:4px 8px}
-img{max-width:100%}
-h1,h2,h3{margin:12px 0 6px}
-p{margin:4px 0}
-@media print{body{padding:0;max-width:none}}
-</style></head><body>${html}<script>setTimeout(()=>{window.print()},500)<\/script></body></html>`);
-    win.document.close();
-}catch(e){console.error(e);showE('Lỗi xuất PDF: '+e.message)}finally{showL(false)}}
+  // If already compact enough, skip canvas re-encoding (keeps original quality)
+  if (img.naturalWidth <= maxDim && img.naturalHeight <= maxDim && file.size < 500 * 1024) {
+    return originalURL;
+  }
 
-// ===== UTILS =====
-function $(id){return document.getElementById(id)}
-function rid(){return Math.floor(Math.random()*90000)+10000}
-function b2b(d){const b=atob(d.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function eX(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function showL(s){$('ldEl').classList.toggle('show',s)}
-function showE(m){$('eMsg').textContent=m;$('errB').classList.add('show');$('resB').classList.remove('show')}
-function hideR(){$('resB').classList.remove('show');$('errB').classList.remove('show')}
+  const ratio = Math.min(maxDim / img.naturalWidth, maxDim / img.naturalHeight, 1);
+  const w = Math.round(img.naturalWidth * ratio);
+  const h = Math.round(img.naturalHeight * ratio);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h); // ensure transparent background preserved
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL('image/png');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   6. ONBOARDING WIZARD
+// ═══════════════════════════════════════════════════════════════
+function onbGo(step) {
+  state.onbStep = step;
+  document.querySelectorAll('.onb-step').forEach(el => el.classList.remove('active'));
+  const target = document.querySelector('.onb-step[data-step="' + step + '"]');
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.onb-dot').forEach(d => {
+    const n = parseInt(d.dataset.step);
+    d.classList.toggle('active', n === step);
+    d.classList.toggle('done', n < step);
+  });
+}
+function onbNext() { if (state.onbStep < 4) onbGo(state.onbStep + 1); }
+function onbPrev() { if (state.onbStep > 1) onbGo(state.onbStep - 1); }
+
+function onbSaveOrg() {
+  const u  = $('oUnit').value.trim();
+  const di = $('oDist').value.trim();
+  const p  = $('oProv').value.trim();
+  const l  = $('oLvl').value;
+  const ph = $('oPhone').value.trim();
+  const c  = $('oContact').value.trim();
+  const em = $('oEmail').value.trim();
+
+  if (!u || !di || !p || !l || !ph || !c) return toast('Vui lòng điền đầy đủ các trường có dấu *', 'warn');
+  if (!validatePhone(ph)) return toast('Số điện thoại không hợp lệ', 'err');
+  if (em && !validateEmail(em)) return toast('Email không hợp lệ', 'err');
+
+  state.org = {
+    unit: u, district: di, province: p, level: l, phone: ph,
+    contact: c, email: em,
+    regDate: new Date().toISOString(),
+    unitId: genUnitId(u, p)
+  };
+  saveState();
+  syncGas('register', state.org);
+  onbNext();
+}
+
+async function onbSaveAssets() {
+  const fSig   = $('oFileSig').files[0];
+  const fStamp = $('oFileStamp').files[0];
+  const htName = $('oHTName').value.trim();
+
+  showLoading(true, 'Đang xử lý ảnh...');
+  try {
+    if (fSig)   state.sigs['hieu_truong'] = await loadPngSafe(fSig, 800);
+    if (fStamp) state.stamp               = await loadPngSafe(fStamp, 700);
+    if (htName) state.signers.hieu_truong.name = htName;
+    saveState();
+    onbNext();
+  } catch (e) {
+    toast('Lỗi: ' + e.message, 'err', 5000);
+    console.error(e);
+  } finally {
+    showLoading(false);
+  }
+}
+
+function onbFinish() {
+  $('onb').classList.remove('show');
+  showApp();
+  toast('🎉 Chào mừng bạn đến với Hệ thống Chữ Ký Số!', 'ok', 4500);
+}
+
+// Preview uploaded images in onboarding
+function setupOnbUploads() {
+  $('oFileSig').addEventListener('change', async e => {
+    if (!e.target.files[0]) return;
+    const d = await readFileAsDataURL(e.target.files[0]);
+    $('oPrevSig').innerHTML = '<img src="' + d + '">';
+    $('oUpSig').classList.add('has-file');
+  });
+  $('oFileStamp').addEventListener('change', async e => {
+    if (!e.target.files[0]) return;
+    const d = await readFileAsDataURL(e.target.files[0]);
+    $('oPrevStamp').innerHTML = '<img src="' + d + '">';
+    $('oUpStamp').classList.add('has-file');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   7. MAIN APP BOOT
+// ═══════════════════════════════════════════════════════════════
+function showApp() {
+  $('hdr').style.display = '';
+  $('mainApp').style.display = '';
+  $('footer').style.display = '';
+  if (state.org) {
+    $('hdrOrg').textContent = state.org.unit.toUpperCase();
+    const loc = [];
+    if (state.org.district) loc.push('Xã ' + state.org.district);
+    if (state.org.province) loc.push('Tỉnh ' + state.org.province);
+    $('hdrLoc').textContent = loc.join(', ');
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderSignerGrid();
+  renderSignerList();
+  renderStamp();
+  renderHistory();
+  renderStats();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   8. TABS
+// ═══════════════════════════════════════════════════════════════
+function switchTab(name) {
+  state.currentTab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'manage') renderSignerList();
+  if (name === 'history') { renderHistory(); renderStats(); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   9. RENDER: SIGNER GRID (sign tab)
+// ═══════════════════════════════════════════════════════════════
+function renderSignerGrid() {
+  const g = $('signerGrid');
+  g.innerHTML = '';
+  for (const [k, s] of Object.entries(state.signers)) {
+    const init = s.name.split(' ').map(w => w[0]||'').join('').slice(-2).toUpperCase();
+    const hasSig = !!state.sigs[k];
+    const sel = state.selSigner === k;
+    const avatar = hasSig
+      ? '<img src="' + state.sigs[k] + '" alt="">'
+      : init;
+    g.innerHTML +=
+      '<div class="signer-chip ' + (sel?'sel':'') + '" data-key="' + k + '" onclick="pickSigner(\'' + k + '\')">' +
+      '<div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>' +
+      '<div class="avatar">' + avatar + '</div>' +
+      '<div class="role">' + esc(s.role) + '</div>' +
+      '<div class="name">' + esc(s.name) + '</div>' +
+      '<div class="status-dot ' + (hasSig?'ok':'') + '" title="' + (hasSig?'Có chữ ký':'Chưa có') + '"></div>' +
+      '</div>';
+  }
+}
+
+function pickSigner(k) {
+  if (!state.signers[k]) return;
+  state.selSigner = k;
+  renderSignerGrid();
+  $('cTitle').value = state.signers[k].title;
+  $('cName').value = state.signers[k].name;
+  updateSignButton();
+
+  if (!state.sigs[k]) {
+    toast('⚠️ Người ký này chưa có ảnh chữ ký — vào tab ⚙️ Quản lý để upload', 'warn', 5000);
+  }
+}
+
+function setPos(p) {
+  state.pos = p;
+  document.querySelectorAll('.pos-btn').forEach(b => b.classList.toggle('on', b.dataset.pos === p));
+}
+
+function togStamp() {
+  if (!state.stamp) return toast('Chưa có ảnh con dấu. Vào ⚙️ Quản lý để upload', 'warn');
+  state.withStamp = !state.withStamp;
+  $('tgStamp').classList.toggle('on', state.withStamp);
+}
+function togPdf() {
+  state.exportPdf = !state.exportPdf;
+  $('tgPdf').classList.toggle('on', state.exportPdf);
+}
+
+function updateSignButton() {
+  const ready = !!(state.selFile && state.selSigner);
+  $('btnSign').disabled = !ready;
+  const hint = !state.selFile ? 'Thả file Word vào khung bên phải'
+             : !state.selSigner ? 'Chọn người ký ở trên'
+             : (state.sigs[state.selSigner] ? '✓ Sẵn sàng ký' : '⚠ Người ký chưa có chữ ký (sẽ chèn "(Đã ký)")');
+  $('btnHint').textContent = hint;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   10. RENDER: MANAGE TAB
+// ═══════════════════════════════════════════════════════════════
+function renderSignerList() {
+  const c = $('signerList');
+  c.innerHTML = '';
+  for (const [k, s] of Object.entries(state.signers)) {
+    const hasSig = !!state.sigs[k];
+    const isDefault = !!DEFAULT_SIGNERS[k];
+    c.innerHTML +=
+      '<div class="signer-item">' +
+      '<div class="sig-box">' + (hasSig ? '<img src="' + state.sigs[k] + '">' : '<span class="placeholder">Chưa có</span>') + '</div>' +
+      '<div class="info">' +
+      '<h4>' + esc(s.role) + ' — ' + esc(s.name) +
+      (!isDefault ? '<span class="remove" onclick="removeSigner(\'' + k + '\')">✕ Xoá</span>' : '') +
+      '</h4>' +
+      '<div class="sub">' + esc(s.title) + '</div>' +
+      '<div class="actions">' +
+      '<input type="file" id="fSig_' + k + '" accept=".png,image/png">' +
+      '<button class="btn btn-primary btn-sm" onclick="upSigner(\'' + k + '\')">Lưu</button>' +
+      (hasSig ? '<button class="btn btn-ghost btn-sm" onclick="rmSigner(\'' + k + '\')" style="color:var(--seal);">✕ Xoá ảnh</button>' : '') +
+      '<span class="chip-state ' + (hasSig?'ok':'') + '">' + (hasSig?'✓ Có chữ ký':'✗ Chưa có') + '</span>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+  }
+}
+
+function renderStamp() {
+  const b = $('stampPreview');
+  if (state.stamp) b.innerHTML = '<img src="' + state.stamp + '">';
+  else b.innerHTML = '<span class="placeholder">Chưa có</span>';
+}
+
+async function upSigner(k) {
+  const f = $('fSig_' + k).files[0];
+  if (!f) return toast('Chưa chọn ảnh', 'warn');
+  showLoading(true, 'Đang xử lý ảnh chữ ký...', (f.size/1024/1024).toFixed(2) + ' MB');
+  try {
+    const d = await loadPngSafe(f, 800);
+    state.sigs[k] = d;
+    saveState();
+    renderSignerList();
+    renderSignerGrid();
+    pushSyncSigners();
+    toast('✓ Đã lưu chữ ký: ' + state.signers[k].role, 'ok');
+  } catch (e) {
+    toast('Lỗi: ' + e.message, 'err', 5000);
+    console.error(e);
+  } finally {
+    showLoading(false);
+  }
+}
+
+function rmSigner(k) {
+  if (!confirm('Xoá ảnh chữ ký của "' + state.signers[k].role + '"?')) return;
+  delete state.sigs[k];
+  saveState();
+  renderSignerList();
+  renderSignerGrid();
+  pushSyncSigners();
+  toast('Đã xoá ảnh chữ ký', 'ok');
+}
+
+async function upStamp() {
+  const f = $('stampFile').files[0];
+  if (!f) return toast('Chưa chọn ảnh', 'warn');
+  showLoading(true, 'Đang xử lý ảnh con dấu...', (f.size/1024/1024).toFixed(2) + ' MB');
+  try {
+    state.stamp = await loadPngSafe(f, 700);
+    saveState();
+    renderStamp();
+    pushSyncSigners();
+    toast('✓ Đã lưu con dấu!', 'ok');
+  } catch (e) {
+    toast('Lỗi: ' + e.message, 'err', 5000);
+    console.error(e);
+  } finally {
+    showLoading(false);
+  }
+}
+
+function rmStamp() {
+  if (!state.stamp || !confirm('Xoá con dấu đã lưu?')) return;
+  state.stamp = null;
+  state.withStamp = false;
+  $('tgStamp').classList.remove('on');
+  saveState();
+  renderStamp();
+  pushSyncSigners();
+  toast('Đã xoá con dấu', 'ok');
+}
+
+function addSigner() {
+  const k = $('nKey').value.trim().replace(/\s+/g, '_').toLowerCase();
+  const r = $('nRole').value.trim();
+  const t = $('nTitle').value.trim();
+  const n = $('nName').value.trim();
+  if (!k || !r || !t || !n) return toast('Điền đầy đủ 4 trường', 'warn');
+  if (state.signers[k]) return toast('Mã định danh đã tồn tại', 'err');
+  state.signers[k] = { role:r, title:t, name:n };
+  saveState();
+  renderSignerList();
+  renderSignerGrid();
+  pushSyncSigners();
+  ['nKey','nRole','nTitle','nName'].forEach(id => $(id).value = '');
+  toast('✓ Đã thêm người ký: ' + r, 'ok');
+}
+
+function removeSigner(k) {
+  if (DEFAULT_SIGNERS[k]) return toast('Không thể xoá người ký mặc định', 'warn');
+  if (!confirm('Xoá hẳn người ký "' + state.signers[k].role + '"?')) return;
+  delete state.signers[k];
+  delete state.sigs[k];
+  if (state.selSigner === k) state.selSigner = null;
+  saveState();
+  renderSignerList();
+  renderSignerGrid();
+  pushSyncSigners();
+  updateSignButton();
+}
+
+function pushSyncSigners() {
+  if (!state.org) return;
+  const st = {};
+  for (const k in state.sigs) st[k] = true;
+  syncGas('saveSigners', {
+    unitId: state.org.unitId, unitName: state.org.unit,
+    signers: state.signers, sigStatus: st, hasStamp: !!state.stamp
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   11. FILE DROP & PREVIEW (using docx-preview)
+// ═══════════════════════════════════════════════════════════════
+function setupDropzone() {
+  const dz = $('dropzone');
+  if (!dz) return;
+  ['dragenter','dragover'].forEach(e => dz.addEventListener(e, ev => {
+    ev.preventDefault(); dz.classList.add('drag-over');
+  }));
+  ['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => {
+    ev.preventDefault(); dz.classList.remove('drag-over');
+  }));
+  dz.addEventListener('drop', ev => {
+    if (ev.dataTransfer.files.length) handleFile(ev.dataTransfer.files[0]);
+  });
+  $('fileInput').addEventListener('change', e => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+}
+
+async function handleFile(f) {
+  if (!f.name.toLowerCase().endsWith('.docx')) return toast('Chỉ hỗ trợ file .docx', 'err');
+  if (f.size > 25 * 1024 * 1024) return toast('File quá lớn (max 25MB)', 'err');
+
+  state.selFile = f;
+  state.signedBlob = null;
+  state.signedFileName = null;
+
+  $('workTitle').textContent = f.name;
+  $('workMeta').innerHTML =
+    '<span>' + (f.size/1024).toFixed(1) + ' KB</span>' +
+    '<div class="dot"></div>' +
+    '<span>Sẵn sàng để ký</span>';
+
+  await renderPreview(f);
+
+  $('actBar').style.display = '';
+  $('previewInfo').style.display = '';
+  $('previewInfo').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg> Văn bản gốc chưa ký — xem trước bên dưới. Chọn người ký và nhấn <b>Ký & Tải về</b>.';
+  $('previewInfo').classList.remove('signed');
+  $('statusBadge').className = 'status-badge ready';
+  $('statusTxt').textContent = 'Sẵn sàng ký';
+  $('dlDocx').style.display = 'none';
+  $('dlPdf').style.display = 'none';
+  updateSignButton();
+}
+
+async function renderPreview(fileOrBlob) {
+  const body = $('workBody');
+  body.innerHTML = '<div class="doc-preview" id="docPreview"></div>';
+  const preview = $('docPreview');
+  try {
+    await docx.renderAsync(fileOrBlob, preview, null, {
+      className: 'docx',
+      inWrapper: true,
+      ignoreWidth: false,
+      ignoreHeight: false,
+      ignoreFonts: false,
+      breakPages: true,
+      ignoreLastRenderedPageBreak: true,
+      experimental: true,
+      trimXmlDeclaration: true,
+      useBase64URL: true,
+      renderHeaders: true,
+      renderFooters: true,
+      renderFootnotes: false,
+      renderEndnotes: false,
+      renderComments: false,
+      debug: false
+    });
+  } catch (e) {
+    console.error(e);
+    body.innerHTML = '<div class="dropzone" style="min-height:300px; border-color:var(--err); background:var(--err-bg);"><div class="dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--err)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg></div><h3>Không đọc được file</h3><p>' + esc(e.message) + '</p></div>';
+  }
+}
+
+function clearFile() {
+  state.selFile = null;
+  state.signedBlob = null;
+  state.signedFileName = null;
+  // Don't touch #fileInput here — after a file was loaded, workBody contains the
+  // preview (not the dropzone), so #fileInput is gone. We just rebuild the dropzone
+  // from scratch, which includes a fresh <input> element.
+  $('workBody').innerHTML =
+    '<div class="dropzone" id="dropzone">' +
+    '<input type="file" id="fileInput" accept=".docx">' +
+    '<div class="dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div>' +
+    '<h3>Thả file Word vào đây</h3><p>hoặc <b>nhấn để chọn</b> — xem trước văn bản ngay trong trình duyệt</p>' +
+    '<span class="format-badge">CHỈ HỖ TRỢ .DOCX</span></div>';
+  $('workTitle').textContent = 'Văn bản cần ký';
+  $('workMeta').innerHTML = '';
+  $('actBar').style.display = 'none';
+  $('previewInfo').style.display = 'none';
+  $('dlDocx').style.display = 'none';
+  $('dlPdf').style.display = 'none';
+  setupDropzone();
+  updateSignButton();
+}
+
+// "Đổi file" — reset workspace then immediately open OS file picker
+function changeFile() {
+  clearFile();
+  // Give the DOM a tick to insert the new <input>, then trigger the picker
+  requestAnimationFrame(() => {
+    const fi = $('fileInput');
+    if (fi) fi.click();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   12. SIGN DOCUMENT (DOCX manipulation — NĐ 30/2020 table layout)
+// ═══════════════════════════════════════════════════════════════
+async function doSign() {
+  if (!state.selFile || !state.selSigner) return;
+
+  const title = $('cTitle').value.trim() || state.signers[state.selSigner].title;
+  const fn    = $('cName').value.trim()  || state.signers[state.selSigner].name;
+  const sigB  = state.sigs[state.selSigner] || null;
+  const stB   = state.withStamp ? state.stamp : null;
+
+  showLoading(true, 'Đang chèn chữ ký...', 'Thao tác này chạy trên máy của bạn');
+  try {
+    const ab = await state.selFile.arrayBuffer();
+    const zip = await JSZip.loadAsync(ab);
+
+    // [Content_Types].xml — ensure png default
+    let ct = await zip.file('[Content_Types].xml').async('string');
+    if (!ct.includes('Extension="png"')) {
+      ct = ct.replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>');
+      zip.file('[Content_Types].xml', ct);
+    }
+
+    // document.xml.rels — find max rId
+    let rl = await zip.file('word/_rels/document.xml.rels').async('string');
+    let mx = 0;
+    (rl.match(/Id="rId(\d+)"/g) || []).forEach(m => {
+      const n = parseInt(m.match(/\d+/)[0]);
+      if (n > mx) mx = n;
+    });
+
+    // Clean up old signature/stamp images & rels if re-signing
+    // (remove existing rels with our image targets to avoid duplicates)
+    rl = rl.replace(/<Relationship[^/]*Target="media\/signature[^"]*"[^/]*\/>/g, '');
+    rl = rl.replace(/<Relationship[^/]*Target="media\/stamp[^"]*"[^/]*\/>/g, '');
+
+    let sR = null;
+    if (sigB) {
+      zip.file('word/media/signature.png', b64ToUint8(sigB));
+      sR = 'rId' + (++mx);
+      rl = rl.replace('</Relationships>',
+        '<Relationship Id="' + sR + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/signature.png"/></Relationships>');
+    }
+    let tR = null;
+    if (stB) {
+      zip.file('word/media/stamp.png', b64ToUint8(stB));
+      tR = 'rId' + (++mx);
+      rl = rl.replace('</Relationships>',
+        '<Relationship Id="' + tR + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/stamp.png"/></Relationships>');
+    }
+    zip.file('word/_rels/document.xml.rels', rl);
+
+    // Build signature block
+    const blk = buildSignatureBlock(title, fn, sR, tR, state.pos);
+
+    // Remove any previously-injected block (if user signs the same file twice)
+    let dx = await zip.file('word/document.xml').async('string');
+    dx = dx.replace(/<!-- CKS_BEGIN -->[\s\S]*?<!-- CKS_END -->/g, '');
+    // Inject before </w:body>
+    dx = dx.replace('</w:body>', '<!-- CKS_BEGIN -->' + blk + '<!-- CKS_END --></w:body>');
+    zip.file('word/document.xml', dx);
+
+    // Generate blob
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    });
+    state.signedBlob = blob;
+    const oN = 'signed_' + state.selFile.name.replace(/\.docx$/i, '') + '.docx';
+    state.signedFileName = oN;
+
+    // Set download link
+    const url = URL.createObjectURL(blob);
+    $('dlDocx').href = url;
+    $('dlDocx').download = oN;
+    $('dlDocx').style.display = '';
+
+    if (state.exportPdf) $('dlPdf').style.display = '';
+    else $('dlPdf').style.display = 'none';
+
+    // Re-render preview with signed version (shows signature + stamp)
+    await renderPreview(blob);
+
+    // Update UI
+    $('previewInfo').classList.add('signed');
+    $('previewInfo').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Đã chèn chữ ký thành công. Xem lại bên dưới rồi <b>Tải DOCX</b>' + (state.exportPdf?' hoặc <b>Tải PDF</b>':'') + '.';
+    $('statusBadge').className = 'status-badge signed';
+    $('statusTxt').textContent = 'Đã ký ✓';
+    $('workMeta').innerHTML =
+      '<span>' + (blob.size/1024).toFixed(1) + ' KB</span>' +
+      '<div class="dot"></div>' +
+      '<span><b style="color:var(--gold-d);">Đã ký bởi:</b> ' + esc(fn) + '</span>';
+
+    // Record history + stats
+    const histItem = {
+      timestamp: new Date().toISOString(),
+      fileName: state.selFile.name,
+      signerKey: state.selSigner,
+      signerName: fn,
+      signerTitle: title,
+      position: state.pos,
+      hasStamp: !!tR,
+      exportedPdf: state.exportPdf,
+      sizeKB: Math.round(blob.size/1024)
+    };
+    state.history.unshift(histItem);
+    if (state.history.length > MAX_HISTORY) state.history = state.history.slice(0, MAX_HISTORY);
+    state.stats.totalSigns = (state.stats.totalSigns || 0) + 1;
+    saveState();
+    renderStats();
+
+    // Log to GAS (non-blocking)
+    syncGas('logUsage', {
+      unitId: state.org && state.org.unitId,
+      unitName: state.org && state.org.unit,
+      signerName: fn, signerTitle: title,
+      fileName: state.selFile.name,
+      position: state.pos,
+      hasStamp: !!tR,
+      exportPdf: state.exportPdf,
+      fileSizeKB: Math.round(blob.size/1024)
+    });
+
+    toast('🎉 Đã ký thành công — ' + state.signers[state.selSigner].role, 'ok', 4000);
+
+  } catch (e) {
+    console.error(e);
+    toast('Lỗi khi ký: ' + e.message, 'err', 6000);
+  } finally {
+    showLoading(false);
+  }
+}
+
+// Build OOXML signature block — inspired by NĐ 30/2020, table-based layout
+function buildSignatureBlock(title, fullName, sigRid, stampRid, pos) {
+  const isRight = pos === 'right';
+  // EMU conversions
+  const STAMP_CX = 1180800; // 3,28cm
+  const STAMP_CY = 1180800;
+  const SIG_CX   = 1440000; // ~4cm
+  const SIG_CY   =  648000; // ~1.8cm
+  // Table widths (DXA: 1cm = 567 DXA) — content area A4 (~16cm) ≈ 9072
+  const TBL_W = 9072;
+  const COL_L = isRight ? 5102 : 3970;
+  const COL_R = isRight ? 3970 : 5102;
+
+  const NB = '<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>';
+
+  const rid = () => Math.floor(Math.random() * 90000) + 10000;
+
+  let sigCell = '';
+  // Title row (bold, centered)
+  sigCell += '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/></w:pPr>' +
+             '<w:r><w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr>' +
+             '<w:t>' + escXml(title) + '</w:t></w:r></w:p>';
+
+  // Signature (inline image) OR "(Đã ký)" placeholder
+  if (sigRid) {
+    sigCell += '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="60"/></w:pPr>' +
+               '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+               '<wp:extent cx="' + SIG_CX + '" cy="' + SIG_CY + '"/>' +
+               '<wp:docPr id="' + rid() + '" name="ChuKy"/>' +
+               '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+               '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+               '<pic:nvPicPr><pic:cNvPr id="0" name="sig.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+               '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="' + sigRid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+               '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + SIG_CX + '" cy="' + SIG_CY + '"/></a:xfrm>' +
+               '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+               '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  } else {
+    sigCell += '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="200" w:after="200"/></w:pPr>' +
+               '<w:r><w:rPr><w:i/><w:sz w:val="24"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr>' +
+               '<w:t>(Đã ký)</w:t></w:r></w:p>';
+  }
+
+  // Stamp — NĐ 30/2020: overlap LEFT 1/3 of signature, behind signature image
+  //   EMU: 914400 = 1 inch = 2.54 cm  |  567 DXA = 1 cm
+  //   stPosV: move stamp up so it's vertically centered on signature
+  //     Stamp paragraph sits just below signature paragraph. Move up
+  //     (stamp_h + sig_h)/2 ≈ (3.28 + 1.8)/2 = 2.54 cm = 914400 EMU
+  //   stPosH: shift left so stamp right-edge covers ~1/3 into signature
+  //     For pos='right', sig cell is narrower — stamp can extend into empty left cell
+  //     For pos='left', stay within cell (accept slightly larger overlap)
+  //   behindDoc="1": stamp drawn BEHIND signature → signature stays visible
+  if (stampRid) {
+    const stPosH = isRight ? -360000 : 0;   // -1cm shift left when pos=right
+    const stPosV = -914400;                 // -2.54cm: center stamp on signature
+    sigCell += '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr>' +
+               '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="1" locked="0" layoutInCell="0" allowOverlap="1">' +
+               '<wp:simplePos x="0" y="0"/>' +
+               '<wp:positionH relativeFrom="column"><wp:posOffset>' + stPosH + '</wp:posOffset></wp:positionH>' +
+               '<wp:positionV relativeFrom="paragraph"><wp:posOffset>' + stPosV + '</wp:posOffset></wp:positionV>' +
+               '<wp:extent cx="' + STAMP_CX + '" cy="' + STAMP_CY + '"/>' +
+               '<wp:wrapNone/><wp:docPr id="' + rid() + '" name="ConDau"/>' +
+               '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+               '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+               '<pic:nvPicPr><pic:cNvPr id="0" name="stamp.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+               '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="' + stampRid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+               '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + STAMP_CX + '" cy="' + STAMP_CY + '"/></a:xfrm>' +
+               '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+               '</pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>';
+  }
+
+  // Full name
+  sigCell += '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr>' +
+             '<w:r><w:rPr><w:b/><w:sz w:val="26"/><w:szCs w:val="26"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr>' +
+             '<w:t>' + escXml(fullName) + '</w:t></w:r></w:p>';
+
+  const emptyCell = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
+  const leftCell = isRight ? emptyCell : sigCell;
+  const rightCell = isRight ? sigCell : emptyCell;
+
+  let blk = '<w:p><w:pPr><w:spacing w:before="120" w:after="0"/></w:pPr></w:p>';
+  blk += '<w:tbl><w:tblPr><w:tblW w:w="' + TBL_W + '" w:type="dxa"/>' +
+         '<w:tblBorders>' + NB + '<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>' +
+         '<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0"/></w:tblPr>';
+  blk += '<w:tblGrid><w:gridCol w:w="' + COL_L + '"/><w:gridCol w:w="' + COL_R + '"/></w:tblGrid>';
+  blk += '<w:tr>' +
+         '<w:tc><w:tcPr><w:tcW w:w="' + COL_L + '" w:type="dxa"/><w:tcBorders>' + NB + '</w:tcBorders></w:tcPr>' + leftCell + '</w:tc>' +
+         '<w:tc><w:tcPr><w:tcW w:w="' + COL_R + '" w:type="dxa"/><w:tcBorders>' + NB + '</w:tcBorders></w:tcPr>' + rightCell + '</w:tc>' +
+         '</w:tr></w:tbl>';
+  return blk;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   13. PDF EXPORT — uses docx-preview rendering + window.print()
+//   (signatures and stamps rendered properly because images embedded)
+// ═══════════════════════════════════════════════════════════════
+function exportPDF(ev) {
+  if (ev) ev.preventDefault();
+  if (!state.signedBlob) return toast('Chưa có file đã ký', 'warn');
+  // Hide everything except preview, trigger print. User saves as PDF.
+  toast('Đang mở cửa sổ in — chọn "Save as PDF" để tải', 'info', 4500);
+  setTimeout(() => window.print(), 300);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   14. HISTORY & STATS
+// ═══════════════════════════════════════════════════════════════
+function renderHistory() {
+  const c = $('historyList');
+  if (!state.history.length) {
+    c.innerHTML =
+      '<div class="history-empty">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>' +
+      '<div>Chưa có văn bản nào được ký</div>' +
+      '<div style="font-size:10px; margin-top:4px;">Lịch sử sẽ hiển thị ở đây sau khi bạn ký văn bản đầu tiên</div>' +
+      '</div>';
+    return;
+  }
+  c.innerHTML = state.history.map(h => {
+    const d = new Date(h.timestamp);
+    const dateStr = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+    return '<div class="history-item">' +
+      '<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></div>' +
+      '<div class="info">' +
+      '<div class="name">' + esc(h.fileName) + '</div>' +
+      '<div class="meta">' + esc(h.signerTitle) + ' — ' + esc(h.signerName) + '<span class="sep">•</span>' + dateStr + '<span class="sep">•</span>' + (h.sizeKB||'?') + ' KB</div>' +
+      '</div>' +
+      '<div class="tags">' +
+      '<span class="history-tag">' + (h.position === 'left' ? '↙ Trái' : '↘ Phải') + '</span>' +
+      (h.hasStamp    ? '<span class="history-tag stamp">🔴 Có dấu</span>' : '') +
+      (h.exportedPdf ? '<span class="history-tag pdf">📄 PDF</span>' : '') +
+      '</div></div>';
+  }).join('');
+}
+
+function renderStats() {
+  const c = $('historyStats');
+  if (!c) return;
+  const today = new Date().toLocaleDateString('vi-VN');
+  const todayCount = state.history.filter(h => new Date(h.timestamp).toLocaleDateString('vi-VN') === today).length;
+  const signerCount = Object.keys(state.signers).length;
+  c.innerHTML =
+    '<div class="stat-card"><div class="num">' + (state.stats.totalSigns || 0) + '</div><div class="lbl">Tổng lần ký</div></div>' +
+    '<div class="stat-card"><div class="num">' + todayCount + '</div><div class="lbl">Ký hôm nay</div></div>' +
+    '<div class="stat-card"><div class="num">' + signerCount + '</div><div class="lbl">Người ký</div></div>';
+  $('statSigns').textContent = state.stats.totalSigns || 0;
+}
+
+function clearHistory() {
+  if (!confirm('Xoá toàn bộ lịch sử ký trên máy này?')) return;
+  state.history = [];
+  saveState();
+  renderHistory();
+  toast('Đã xoá lịch sử', 'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   15. SETTINGS MODAL
+// ═══════════════════════════════════════════════════════════════
+function openSettings() {
+  if (!state.org) return;
+  $('sUnit').value = state.org.unit || '';
+  $('sDist').value = state.org.district || '';
+  $('sProv').value = state.org.province || '';
+  $('sLvl').value = state.org.level || '';
+  $('sPhone').value = state.org.phone || '';
+  $('sContact').value = state.org.contact || '';
+  $('sEmail').value = state.org.email || '';
+  $('sGasUrl').value = state.gasUrl || '';
+  $('gasStatus').textContent = '';
+  $('modalSettings').classList.add('show');
+}
+function closeSettings() { $('modalSettings').classList.remove('show'); }
+
+function saveSettings() {
+  const u  = $('sUnit').value.trim();
+  const di = $('sDist').value.trim();
+  const p  = $('sProv').value.trim();
+  const l  = $('sLvl').value;
+  const ph = $('sPhone').value.trim();
+  const c  = $('sContact').value.trim();
+  const em = $('sEmail').value.trim();
+  const gu = $('sGasUrl').value.trim();
+
+  if (!u || !di || !p) return toast('Tên đơn vị, xã, tỉnh là bắt buộc', 'warn');
+  if (ph && !validatePhone(ph)) return toast('SĐT không hợp lệ', 'err');
+  if (em && !validateEmail(em)) return toast('Email không hợp lệ', 'err');
+
+  state.org.unit = u;
+  state.org.district = di;
+  state.org.province = p;
+  state.org.level = l;
+  state.org.phone = ph;
+  state.org.contact = c;
+  state.org.email = em;
+  state.org.unitId = genUnitId(u, p);
+  state.gasUrl = gu;
+  saveState();
+
+  $('hdrOrg').textContent = u.toUpperCase();
+  const loc = [];
+  if (di) loc.push('Xã ' + di);
+  if (p) loc.push('Tỉnh ' + p);
+  $('hdrLoc').textContent = loc.join(', ');
+
+  syncGas('register', state.org);
+  closeSettings();
+  toast('✓ Đã lưu cài đặt', 'ok');
+}
+
+async function testGas() {
+  const url = $('sGasUrl').value.trim();
+  const status = $('gasStatus');
+  if (!url) { status.textContent = ''; return toast('Nhập URL trước', 'warn'); }
+  status.innerHTML = '⏳ Đang kiểm tra...';
+  const r = await pingGas(url);
+  if (r.ok) { status.innerHTML = '<span style="color:var(--ok);">✓ Kết nối OK (v' + r.version + ')</span>'; toast('Kết nối GAS thành công', 'ok'); }
+  else { status.innerHTML = '<span style="color:var(--err);">✗ ' + r.msg + '</span>'; toast('Không kết nối được: ' + r.msg, 'err'); }
+}
+
+function exportBackup() {
+  const backup = {
+    version: '3.0', exportDate: new Date().toISOString(),
+    org: state.org, signers: state.signers, sigs: state.sigs,
+    stamp: state.stamp, gasUrl: state.gasUrl,
+    history: state.history, stats: state.stats
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cks_backup_' + (state.org && state.org.unitId || 'unknown') + '_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ Đã xuất sao lưu', 'ok');
+}
+
+async function importBackup(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    const data = JSON.parse(txt);
+    if (!data.org) throw new Error('File sao lưu không hợp lệ');
+    if (!confirm('Nhập sao lưu sẽ GHI ĐÈ dữ liệu hiện tại. Tiếp tục?')) return;
+    state.org = data.org;
+    state.signers = data.signers || { ...DEFAULT_SIGNERS };
+    state.sigs = data.sigs || {};
+    state.stamp = data.stamp || null;
+    state.gasUrl = data.gasUrl || '';
+    state.history = data.history || [];
+    state.stats = data.stats || { totalSigns:0 };
+    saveState();
+    closeSettings();
+    showApp();
+    toast('✓ Đã nhập sao lưu thành công', 'ok');
+  } catch (e) {
+    toast('Lỗi: ' + e.message, 'err');
+  }
+  ev.target.value = '';
+}
+
+function resetAll() {
+  if (!confirm('⚠️ XOÁ TOÀN BỘ dữ liệu?\n\n• Ảnh chữ ký\n• Con dấu\n• Thông tin đơn vị\n• Lịch sử\n\nKhông thể khôi phục nếu chưa xuất sao lưu.')) return;
+  if (!confirm('Xác nhận lần 2: Xoá sạch và quay lại bước đăng ký?')) return;
+  Object.values(STORAGE).forEach(k => localStorage.removeItem(k));
+  // Also remove v2 keys
+  ['ck2_o','ck2_s','ck2_g','ck2_t'].forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   16. GUIDE MODAL
+// ═══════════════════════════════════════════════════════════════
+function openGuide() { $('modalGuide').classList.add('show'); }
+function closeGuide() { $('modalGuide').classList.remove('show'); }
+
+// ═══════════════════════════════════════════════════════════════
+//   17. UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function esc(s) {
+  return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escXml(s) {
+  return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function b64ToUint8(dataURL) {
+  const b = atob(dataURL.split(',')[1]);
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//   18. BOOT
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  setupOnbUploads();
+
+  if (!state.org) {
+    $('onb').classList.add('show');
+    onbGo(1);
+  } else {
+    showApp();
+  }
+
+  setupDropzone();
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSettings();
+      closeGuide();
+    }
+  });
+});
 </script>
 </body>
 </html>
